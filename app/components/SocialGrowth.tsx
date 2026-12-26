@@ -12,8 +12,11 @@ type Acct = {
   status_message: string | null;
   sync_requested: boolean;
   last_synced_at: string | null;
+  total_views: number | null;
+  video_count: number | null;
 };
-type Stat = { account_id: string; day: string; followers: number; source: string };
+type Stat = { account_id: string; day: string; followers: number; views: number | null; source: string };
+type Video = { account_id: string; video_id: string; title: string | null; thumbnail_url: string | null; published_at: string; views: number; likes: number; comments: number };
 
 const PLATFORMS = [
   { key: "instagram", label: "Instagram", unit: "followers", auto: false },
@@ -47,6 +50,200 @@ function growth(stats: Stat[], n: number) {
   }
   const change = now - base;
   return { now, change, pct: base > 0 ? (change / base) * 100 : null };
+}
+
+
+// ---- month by month: gained and lost followers from the daily numbers ----
+type MonthRow = { month: string; end: number; gained: number; lost: number; views: number | null };
+
+function monthly(stats: Stat[]): MonthRow[] {
+  const rows = new Map<string, MonthRow>();
+  for (let i = 0; i < stats.length; i++) {
+    const m = stats[i].day.slice(0, 7);
+    const r = rows.get(m) || { month: m, end: stats[i].followers, gained: 0, lost: 0, views: null };
+    r.end = stats[i].followers;
+    if (i > 0) {
+      const d = stats[i].followers - stats[i - 1].followers;
+      if (d > 0) r.gained += d;
+      else r.lost += -d;
+      const v1 = stats[i].views;
+      const v0 = stats[i - 1].views;
+      if (v1 !== null && v1 !== undefined && v0 !== null && v0 !== undefined && v1 >= v0) r.views = (r.views || 0) + (v1 - v0);
+    }
+    rows.set(m, r);
+  }
+  return Array.from(rows.values()).sort((a, b) => (a.month < b.month ? 1 : -1)).slice(0, 12);
+}
+
+// ---- best time to post: average engagement by weekday and time of day (UK time) ----
+const BANDS = [
+  { key: "morning", label: "Morning", hint: "6am-12pm", from: 6, to: 12 },
+  { key: "afternoon", label: "Afternoon", hint: "12-5pm", from: 12, to: 17 },
+  { key: "evening", label: "Evening", hint: "5-10pm", from: 17, to: 22 },
+  { key: "night", label: "Night", hint: "10pm-6am", from: 22, to: 30 },
+] as const;
+const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const DAY_FULL: Record<string, string> = { Mon: "Monday", Tue: "Tuesday", Wed: "Wednesday", Thu: "Thursday", Fri: "Friday", Sat: "Saturday", Sun: "Sunday" };
+
+function ukSlot(iso: string): { day: string; band: number } {
+  const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", weekday: "short", hour: "numeric", hourCycle: "h23" }).formatToParts(new Date(iso));
+  const day = (parts.find((p) => p.type === "weekday")?.value || "Mon").slice(0, 3);
+  let hour = Number(parts.find((p) => p.type === "hour")?.value || 0);
+  if (hour < 6) hour += 24;
+  const band = BANDS.findIndex((b) => hour >= b.from && hour < b.to);
+  return { day, band: band < 0 ? 3 : band };
+}
+
+function BestTime({ videos }: { videos: Video[] }) {
+  const cutoff = Date.now() - 2 * 86400000;
+  const usable = videos.filter((v) => v.views > 0 && new Date(v.published_at).getTime() < cutoff);
+  const cells: { sum: number; n: number }[][] = DAYS.map(() => BANDS.map(() => ({ sum: 0, n: 0 })));
+  const byDay = DAYS.map(() => ({ sum: 0, n: 0 }));
+  const byBand = BANDS.map(() => ({ sum: 0, n: 0 }));
+  usable.forEach((v) => {
+    const { day, band } = ukSlot(v.published_at);
+    const di = DAYS.indexOf(day);
+    if (di < 0) return;
+    const eng = ((v.likes + v.comments) / v.views) * 100;
+    cells[di][band].sum += eng;
+    cells[di][band].n += 1;
+    byDay[di].sum += eng;
+    byDay[di].n += 1;
+    byBand[band].sum += eng;
+    byBand[band].n += 1;
+  });
+  if (usable.length < 5) {
+    return <p className="mt-4 rounded-xl border border-[#d8b259]/25 p-6 text-sm text-[#b9a778]">The best-time breakdown appears once there are at least 5 videos that are more than 2 days old. Right now there {usable.length === 1 ? "is" : "are"} {usable.length}.</p>;
+  }
+  const avg = (c: { sum: number; n: number }) => (c.n ? c.sum / c.n : null);
+  let max = 0;
+  cells.forEach((row) => row.forEach((c) => { const a = avg(c); if (a !== null && a > max) max = a; }));
+  const pick = (list: { sum: number; n: number }[]) => {
+    let best = -1;
+    let bv = -1;
+    list.forEach((c, i) => { const a = avg(c); if (a !== null && c.n >= 2 && a > bv) { bv = a; best = i; } });
+    return best;
+  };
+  const bd = pick(byDay);
+  const bb = pick(byBand);
+  let topD = -1;
+  let topB = -1;
+  let tv = -1;
+  cells.forEach((row, di) => row.forEach((c, bi) => { const a = avg(c); if (a !== null && c.n >= 2 && a > tv) { tv = a; topD = di; topB = bi; } }));
+
+  return (
+    <div className="mt-4">
+      {topD >= 0 ? (
+        <p className="text-base leading-7">
+          Your best slot so far is <span className="font-semibold text-[#f4de9c]">{DAY_FULL[DAYS[topD]]} {BANDS[topB].label.toLowerCase()}</span> ({BANDS[topB].hint}), with {tv.toFixed(1)}% average engagement.
+          {bd >= 0 && bb >= 0 && <> Best day overall: {DAY_FULL[DAYS[bd]]}. Best time of day: {BANDS[bb].label.toLowerCase()}.</>}
+        </p>
+      ) : (
+        <p className="text-base leading-7">Post a few more videos and we will pick your strongest slot. Each slot needs at least 2 videos.</p>
+      )}
+      <div className="mt-4 overflow-x-auto">
+        <table className="w-full min-w-[520px] border-separate border-spacing-1.5 text-center text-xs">
+          <thead>
+            <tr>
+              <th />
+              {BANDS.map((b) => <th key={b.key} className="pb-1 font-normal text-[#b9a778]">{b.label}<div className="text-[10px]">{b.hint}</div></th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {DAYS.map((d, di) => (
+              <tr key={d}>
+                <th className="pr-2 text-right font-normal text-[#b9a778]">{d}</th>
+                {BANDS.map((b, bi) => {
+                  const c = cells[di][bi];
+                  const a = avg(c);
+                  const top = di === topD && bi === topB;
+                  const alpha = a !== null && max > 0 ? 0.1 + 0.6 * (a / max) : 0;
+                  return (
+                    <td key={b.key} title={a === null ? "No videos" : c.n + " video" + (c.n === 1 ? "" : "s") + ", " + a.toFixed(2) + "% engagement"} className="rounded-lg border py-3" style={{ borderColor: top ? GOLD_LIGHT : "rgba(216,178,89,.18)", background: a === null ? "rgba(0,0,0,.35)" : "rgba(216,178,89," + alpha.toFixed(2) + ")", color: a === null ? "#6f6446" : "#fff6dc", fontWeight: top ? 700 : 500 }}>
+                      {a === null ? "-" : a.toFixed(1) + "%"}
+                      {a !== null && <div className="text-[10px] opacity-70">{c.n} video{c.n === 1 ? "" : "s"}</div>}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-3 text-xs leading-6 text-[#b9a778]">Engagement is likes plus comments divided by views. Times are UK time. Based on {usable.length} videos that are more than 2 days old. More videos make this more accurate.</p>
+    </div>
+  );
+}
+
+function RecentVideos({ videos }: { videos: Video[] }) {
+  const [shown, setShown] = useState(6);
+  if (videos.length === 0) return <p className="mt-4 rounded-xl border border-[#d8b259]/25 p-6 text-sm text-[#b9a778]">Your videos appear here after the first update.</p>;
+  return (
+    <div className="mt-4">
+      <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+        {videos.slice(0, shown).map((v) => {
+          const eng = v.views > 0 ? ((v.likes + v.comments) / v.views) * 100 : 0;
+          return (
+            <a key={v.video_id} href={"https://www.youtube.com/watch?v=" + v.video_id} target="_blank" rel="noopener noreferrer" className="card lift flex flex-col overflow-hidden">
+              {v.thumbnail_url && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={v.thumbnail_url} alt="" className="aspect-video w-full object-cover" loading="lazy" />
+              )}
+              <div className="p-4">
+                <h3 className="line-clamp-2 text-sm font-semibold text-[#f4de9c]">{v.title || "Untitled"}</h3>
+                <p className="mt-1 text-xs text-[#b9a778]">{new Date(v.published_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</p>
+                <div className="mt-3 grid grid-cols-4 gap-2 text-center text-xs">
+                  <div><div className="font-semibold text-[#f4de9c]">{num(v.views)}</div><div className="text-[#b9a778]">views</div></div>
+                  <div><div className="font-semibold text-[#f4de9c]">{num(v.likes)}</div><div className="text-[#b9a778]">likes</div></div>
+                  <div><div className="font-semibold text-[#f4de9c]">{num(v.comments)}</div><div className="text-[#b9a778]">comments</div></div>
+                  <div><div className="font-semibold text-[#f4de9c]">{eng.toFixed(1)}%</div><div className="text-[#b9a778]">engaged</div></div>
+                </div>
+              </div>
+            </a>
+          );
+        })}
+      </div>
+      {videos.length > shown && <button type="button" onClick={() => setShown(shown + 6)} className="btn btn-ghost mt-5">Show more videos</button>}
+    </div>
+  );
+}
+
+function MonthTable({ stats }: { stats: Stat[] }) {
+  const rows = monthly(stats);
+  if (rows.length === 0 || stats.length < 2) return <p className="mt-4 rounded-xl border border-[#d8b259]/25 p-6 text-sm text-[#b9a778]">The month-by-month table appears once there are at least two days of numbers.</p>;
+  const fmt = (m: string) => new Date(m + "-01T00:00:00").toLocaleDateString("en-GB", { month: "long", year: "numeric" });
+  return (
+    <div className="mt-4 overflow-x-auto">
+      <table className="w-full min-w-[560px] text-sm">
+        <thead>
+          <tr className="text-left text-xs uppercase tracking-[.14em] text-[#b9a778]">
+            <th className="py-2 pr-3 font-normal">Month</th>
+            <th className="py-2 pr-3 text-right font-normal">Followers at end</th>
+            <th className="py-2 pr-3 text-right font-normal">Gained</th>
+            <th className="py-2 pr-3 text-right font-normal">Lost</th>
+            <th className="py-2 pr-3 text-right font-normal">Net</th>
+            <th className="py-2 text-right font-normal">Views gained</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => {
+            const net = r.gained - r.lost;
+            return (
+              <tr key={r.month} className="border-t border-[#d8b259]/15">
+                <td className="py-3 pr-3 text-[#f4de9c]">{fmt(r.month)}</td>
+                <td className="py-3 pr-3 text-right">{num(r.end)}</td>
+                <td className="py-3 pr-3 text-right" style={{ color: GOLD_LIGHT }}>+{num(r.gained)}</td>
+                <td className="py-3 pr-3 text-right" style={{ color: r.lost > 0 ? RED : "#b9a778" }}>{r.lost > 0 ? "-" + num(r.lost) : "0"}</td>
+                <td className="py-3 pr-3 text-right font-semibold" style={{ color: net < 0 ? RED : GOLD_LIGHT }}>{signed(net)}</td>
+                <td className="py-3 text-right">{r.views === null ? "-" : "+" + num(r.views)}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <p className="mt-3 text-xs leading-6 text-[#b9a778]">Gained and lost come from day-to-day changes in the follower count, so a day with both new and lost followers shows only the difference.</p>
+    </div>
+  );
 }
 
 function FollowersChart({ stats, unit }: { stats: Stat[]; unit: string }) {
@@ -157,6 +354,7 @@ function FollowersChart({ stats, unit }: { stats: Stat[]; unit: string }) {
 export default function SocialGrowth({ userId }: { userId: string }) {
   const [accts, setAccts] = useState<Acct[] | null>(null);
   const [stats, setStats] = useState<Stat[]>([]);
+  const [videos, setVideos] = useState<Video[]>([]);
   const [sel, setSel] = useState<string | null>(null);
   const [showAdd, setShowAdd] = useState(false);
   const [msg, setMsg] = useState("");
@@ -172,17 +370,20 @@ export default function SocialGrowth({ userId }: { userId: string }) {
   const load = useCallback(async () => {
     const { data: a } = await supabase
       .from("social_accounts")
-      .select("id,platform,handle,display_name,status,status_message,sync_requested,last_synced_at")
+      .select("id,platform,handle,display_name,status,status_message,sync_requested,last_synced_at,total_views,video_count")
       .eq("user_id", userId)
       .order("created_at", { ascending: true });
     const list = (a as Acct[]) || [];
     setAccts(list);
     setSel((cur) => (cur && list.some((x) => x.id === cur) ? cur : list[0]?.id ?? null));
     if (list.length) {
-      const { data: s } = await supabase.from("social_stats").select("account_id,day,followers,source").in("account_id", list.map((x) => x.id)).order("day", { ascending: true }).range(0, 4999);
-      setStats(((s as Stat[]) || []).map((r) => ({ ...r, followers: Number(r.followers) })));
+      const { data: vids } = await supabase.from("social_videos").select("account_id,video_id,title,thumbnail_url,published_at,views,likes,comments").in("account_id", list.map((x) => x.id)).order("published_at", { ascending: false }).limit(300);
+      setVideos(((vids as Video[]) || []).map((v) => ({ ...v, views: Number(v.views), likes: Number(v.likes), comments: Number(v.comments) })));
+      const { data: s } = await supabase.from("social_stats").select("account_id,day,followers,views,source").in("account_id", list.map((x) => x.id)).order("day", { ascending: true }).range(0, 4999);
+      setStats(((s as Stat[]) || []).map((r) => ({ ...r, followers: Number(r.followers), views: r.views === null || r.views === undefined ? null : Number(r.views) })));
     } else {
       setStats([]);
+      setVideos([]);
     }
   }, [userId]);
 
@@ -209,6 +410,8 @@ export default function SocialGrowth({ userId }: { userId: string }) {
   const acct = accts?.find((a) => a.id === sel) || null;
   const mine = acct ? perAcct.get(acct.id) || [] : [];
   const info = acct ? plat(acct.platform) : PLATFORMS[0];
+  const myVideos = acct ? videos.filter((v) => v.account_id === acct.id) : [];
+  const commentsTotal = myVideos.reduce((t, v) => t + v.comments, 0);
   const g7 = growth(mine, 7);
   const g30 = growth(mine, 30);
 
@@ -339,10 +542,39 @@ export default function SocialGrowth({ userId }: { userId: string }) {
                 <div className={tile}><div className={lab}>30-day growth</div><div className="mt-1 text-xl font-semibold" style={{ color: col(g30.change) }}>{g30.pct === null ? "-" : (g30.pct > 0 ? "+" : "") + g30.pct.toFixed(1) + "%"}</div></div>
               </div>
 
+              {info.auto && (
+                <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
+                  <div className={tile}><div className={lab}>Total views</div><div className="mt-1 text-xl font-semibold text-[#f4de9c]">{acct.total_views === null || acct.total_views === undefined ? "-" : num(Number(acct.total_views))}</div></div>
+                  <div className={tile}><div className={lab}>Videos</div><div className="mt-1 text-xl font-semibold text-[#f4de9c]">{acct.video_count === null || acct.video_count === undefined ? "-" : num(acct.video_count)}</div></div>
+                  <div className={tile}><div className={lab}>Comments (latest {myVideos.length})</div><div className="mt-1 text-xl font-semibold text-[#f4de9c]">{num(commentsTotal)}</div></div>
+                  <div className={tile}><div className={lab}>Likes (latest {myVideos.length})</div><div className="mt-1 text-xl font-semibold text-[#f4de9c]">{num(myVideos.reduce((t, v) => t + v.likes, 0))}</div></div>
+                </div>
+              )}
+
               <section className="card mt-6 p-5 md:p-7" aria-labelledby="sg-h">
                 <h2 id="sg-h" className="font-display text-2xl font-semibold text-[#f4de9c]">{info.label} growth</h2>
                 <FollowersChart stats={mine} unit={info.unit} />
               </section>
+
+              <section className="card mt-6 p-5 md:p-7" aria-labelledby="sg-m">
+                <h2 id="sg-m" className="font-display text-2xl font-semibold text-[#f4de9c]">Month by month</h2>
+                <MonthTable stats={mine} />
+              </section>
+
+              {info.auto ? (
+                <>
+                  <section className="card mt-6 p-5 md:p-7" aria-labelledby="sg-v">
+                    <h2 id="sg-v" className="font-display text-2xl font-semibold text-[#f4de9c]">Recent videos</h2>
+                    <RecentVideos videos={myVideos} />
+                  </section>
+                  <section className="card mt-6 p-5 md:p-7" aria-labelledby="sg-b">
+                    <h2 id="sg-b" className="font-display text-2xl font-semibold text-[#f4de9c]">Best time to upload</h2>
+                    <BestTime videos={myVideos} />
+                  </section>
+                </>
+              ) : (
+                <p className="mt-6 rounded-xl border border-[#d8b259]/25 p-5 text-sm leading-6 text-[#b9a778]">Recent videos, views, comments and the best time to post appear for {info.label} once automatic {info.label} updates are switched on. YouTube already has them.</p>
+              )}
 
               <section className="card mt-6 p-5 md:p-7">
                 <h2 className="font-display text-xl font-semibold text-[#f4de9c]">{info.auto ? "Add a number by hand (optional)" : "Add today\u2019s number"}</h2>
