@@ -21,10 +21,10 @@ export default function SocialCallback() {
         return;
       }
       let saved: string | null = null;
-      try { saved = sessionStorage.getItem("ox_ig_state"); sessionStorage.removeItem("ox_ig_state"); } catch {}
+      try { saved = localStorage.getItem("ox_ig_state"); localStorage.removeItem("ox_ig_state"); } catch {}
       if (!saved || saved !== st) {
         setState("error");
-        setText("This connection could not be checked. Please start again from the Social growth page, in the same browser tab.");
+        setText("This connection could not be checked (saved " + (saved ? "yes" : "no") + ", returned " + (st ? "yes" : "no") + ", address " + window.location.hostname + "). Please start again from www.ox-capital.co.uk, on the Social growth page.");
         return;
       }
       const { data } = await supabase.auth.getSession();

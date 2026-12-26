@@ -412,10 +412,14 @@ export default function SocialGrowth({ userId }: { userId: string }) {
 
   function connectInstagram() {
     if (!meta) return;
+    if (window.location.hostname !== "www.ox-capital.co.uk" && window.location.hostname !== "localhost") {
+      window.location.href = "https://www.ox-capital.co.uk/partner";
+      return;
+    }
     const arr = new Uint8Array(16);
     crypto.getRandomValues(arr);
     const state = Array.from(arr, (b) => b.toString(16).padStart(2, "0")).join("");
-    try { sessionStorage.setItem("ox_ig_state", state); } catch {}
+    try { localStorage.setItem("ox_ig_state", state); } catch {}
     const url =
       "https://www.facebook.com/dialog/oauth?client_id=" + encodeURIComponent(meta.appId) +
       "&config_id=" + encodeURIComponent(meta.configId) +
