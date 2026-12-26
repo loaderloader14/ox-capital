@@ -29,7 +29,7 @@ function List() {
       .eq("published", true)
       .order("position", { ascending: true })
       .then(({ data, error: err }) => {
-        if (err) setError("Could not load the lessons. Please try again.");
+        if (err) setError("Could not load the lessons: " + err.message);
         else setLessons((data as Lesson[]) || []);
       });
   }, []);
