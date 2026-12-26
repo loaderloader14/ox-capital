@@ -19,7 +19,6 @@ export default function Header() {
         </Link>
         <nav className="flex items-center gap-4 lg:gap-6" aria-label="Main">
           <Link href="/#included" className={link + " hidden 2xl:inline"}>What you get</Link>
-          <Link href="/#traders" className={link + " hidden 2xl:inline"}>Traders</Link>
           <Link href="/vault" className={link + " hidden lg:inline"}>Ox Vault</Link>
           <Link href="/about" className={link + " hidden lg:inline"}>About</Link>
           <Link href="/contact" className={link + " hidden lg:inline"}>Contact</Link>

@@ -9,8 +9,6 @@ const INCLUDED = [
   { title: "Lessons library", text: "A members-only library that takes you from the basics to the strategies we trade.", d: "M4 5.5C4 4.7 4.7 4 5.5 4H11v15H5.5C4.7 19 4 18.3 4 17.5v-12zM20 5.5c0-.8-.7-1.5-1.5-1.5H13v15h5.5c.8 0 1.5-.7 1.5-1.5v-12z" },
 ];
 
-const TRADERS = ["Trader one", "Trader two", "Trader three"];
-
 const PLANS = [
   { name: "High Risk, High Return", text: "For investors who accept bigger swings in the pursuit of the strongest growth.", level: 3 },
   { name: "Medium Risk, Medium Return", text: "A balance of growth and steadiness, for a measured approach to building your balance.", level: 2 },
@@ -83,20 +81,6 @@ export default function Home() {
           ))}
         </div>
         <p className="mt-6 text-center text-sm text-[#b9a778]">Membership is free, with no hidden costs. Auto copying is coming soon.</p>
-      </section>
-
-      <section id="traders" className="mx-auto max-w-6xl scroll-mt-24 px-5 pt-24 md:px-8">
-        <Heading eyebrow="Your mentors" title="Meet the traders" />
-        <div className="mt-12 grid gap-7 md:grid-cols-3">
-          {TRADERS.map((t) => (
-            <div key={t} className="card p-8 text-center">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/emblem.png" alt="" width={110} height={91} className="mx-auto h-24 w-auto opacity-60" />
-              <h3 className="font-display mt-4 text-2xl font-semibold text-[#f4de9c]">{t}</h3>
-              <p className="mt-2 text-sm text-[#b9a778]">Profile coming soon</p>
-            </div>
-          ))}
-        </div>
       </section>
 
       <section id="plans" className="mx-auto max-w-6xl scroll-mt-24 px-5 pt-24 md:px-8">

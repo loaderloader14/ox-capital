@@ -19,7 +19,6 @@ export default function Footer() {
           <div className="eyebrow">Explore</div>
           <ul className="mt-4 space-y-2">
             <li><Link href="/#included" className={link}>What you get</Link></li>
-            <li><Link href="/#traders" className={link}>The traders</Link></li>
             <li><Link href="/vault" className={link}>Ox Vault</Link></li>
             <li><Link href="/about" className={link}>About</Link></li>
             <li><Link href="/contact" className={link}>Contact</Link></li>
