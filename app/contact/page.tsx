@@ -5,7 +5,7 @@ import Link from "next/link";
 import { supabase } from "@/app/lib/supabase";
 
 export default function ContactPage() {
-  const [tg, setTg] = useState("");
+  const [tg, setTg] = useState("https://t.me/OX_CAPITAL_SUPPORT");
   const [f, setF] = useState({ name: "", email: "", subject: "", message: "" });
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
@@ -17,7 +17,9 @@ export default function ContactPage() {
       .select("value")
       .eq("key", "contact_telegram_link")
       .maybeSingle()
-      .then(({ data }) => setTg(data?.value || ""));
+      .then(({ data }) => {
+        if (data?.value) setTg(data.value);
+      });
   }, []);
 
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });

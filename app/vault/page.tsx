@@ -16,7 +16,7 @@ const GET = [
 ];
 
 function Apply() {
-  const [tg, setTg] = useState("");
+  const [tg, setTg] = useState("https://t.me/OX_CAPITAL_SUPPORT");
   const [f, setF] = useState({ name: "", email: "", group_name: "", group_size: "", links: "", telegram: "", message: "" });
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
@@ -28,7 +28,9 @@ function Apply() {
       .select("value")
       .eq("key", "vault_telegram_link")
       .maybeSingle()
-      .then(({ data }) => setTg(data?.value || ""));
+      .then(({ data }) => {
+        if (data?.value) setTg(data.value);
+      });
   }, []);
 
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
