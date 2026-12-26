@@ -242,7 +242,7 @@ export default function SocialGrowth({ userId }: { userId: string }) {
     setMsg("");
     const { error } = await supabase.from("social_accounts").insert({ user_id: userId, platform: newPlat, handle });
     setBusy(false);
-    if (error) return setErr(error.message.includes("duplicate") ? "That account is already added." : error.message.includes("row-level") ? "You can add up to 6 accounts." : "Sorry, we could not add that account. Please try again.");
+    if (error) return setErr(error.message.includes("duplicate") ? "That account is already added." : error.message.includes("row-level") ? "You can add up to 6 accounts." : "Sorry, we could not add that account. (" + error.message + ")");
     setNewHandle("");
     setShowAdd(false);
     setMsg(newPlat === "youtube" ? "Added. Your subscriber count appears within a few minutes." : "Added. Type in your current follower count below to start your chart.");
@@ -257,10 +257,10 @@ export default function SocialGrowth({ userId }: { userId: string }) {
     setErr("");
     setMsg("");
     const upd = await supabase.from("social_stats").update({ followers: v }).eq("account_id", acct.id).eq("day", mDay).eq("source", "manual").select("day");
-    if (upd.error) return setErr("Sorry, we could not save that number.");
+    if (upd.error) return setErr("Sorry, we could not save that number. (" + upd.error.message + ")");
     if (!upd.data || upd.data.length === 0) {
       const ins = await supabase.from("social_stats").insert({ account_id: acct.id, day: mDay, followers: v, source: "manual" });
-      if (ins.error) return setErr(ins.error.message.includes("duplicate") ? "That day already has an automatic number." : "Sorry, we could not save that number.");
+      if (ins.error) return setErr(ins.error.message.includes("duplicate") ? "That day already has an automatic number." : "Sorry, we could not save that number. (" + ins.error.message + ")");
     }
     setMVal("");
     setMsg("Saved.");
