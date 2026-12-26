@@ -36,7 +36,7 @@ export default function Header() {
           <Link href="/contact" className={link}>Contact</Link>
           {session ? (
             <>
-              <Link href="/lessons" className={link}>Lessons</Link>
+              <Link href="/members" className={link}>Members Vault</Link>
               <Link href="/dashboard" className={link}>Dashboard</Link>
               <button type="button" onClick={logout} className={pill}>Log out</button>
             </>
@@ -69,7 +69,7 @@ export default function Header() {
           <Link href="/contact" className={mob} onClick={close}>Contact</Link>
           {session ? (
             <>
-              <Link href="/lessons" className={mob} onClick={close}>Lessons</Link>
+              <Link href="/members" className={mob} onClick={close}>Members Vault</Link>
               <Link href="/dashboard" className={mob} onClick={close}>Dashboard</Link>
               <button type="button" onClick={logout} className="btn btn-ghost mt-5 w-full">Log out</button>
             </>

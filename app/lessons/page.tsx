@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import Gate from "@/app/components/Gate";
+import VaultGate from "@/app/components/VaultGate";
 import { supabase } from "@/app/lib/supabase";
 import { lessonThumb } from "@/app/lib/lessonThumb";
 
@@ -29,7 +29,7 @@ function List() {
       .eq("published", true)
       .order("position", { ascending: true })
       .then(({ data, error: err }) => {
-        if (err) setError("Could not load the lessons: " + err.message);
+        if (err) setError("Could not load the lessons. Please try again.");
         else setLessons((data as Lesson[]) || []);
       });
   }, []);
@@ -49,7 +49,8 @@ function List() {
 
   return (
     <main className="mx-auto max-w-6xl px-5 py-14 md:px-8">
-      <div className="eyebrow">Members&rsquo; library</div>
+      <Link href="/members" className="text-sm text-[#b9a778] hover:text-[#f4de9c]">&larr; Members Vault</Link>
+      <div className="eyebrow mt-4">Members Vault</div>
       <h1 className="font-display gold-text mt-2 text-4xl font-semibold">Lessons</h1>
       <div className="rule mt-6 !mx-0" aria-hidden="true" />
 
@@ -106,5 +107,5 @@ function List() {
 }
 
 export default function LessonsPage() {
-  return <Gate>{() => <List />}</Gate>;
+  return <VaultGate>{() => <List />}</VaultGate>;
 }

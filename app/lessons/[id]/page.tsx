@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import Gate from "@/app/components/Gate";
+import VaultGate from "@/app/components/VaultGate";
 import { supabase } from "@/app/lib/supabase";
 
 type Lesson = { id: string; title: string; summary: string | null; content: string | null; video_url: string | null; file_url: string | null; thumbnail_url: string | null };
@@ -74,5 +74,5 @@ function One({ id }: { id: string }) {
 
 export default function LessonPage() {
   const params = useParams<{ id: string }>();
-  return <Gate>{() => <One id={String(params.id)} />}</Gate>;
+  return <VaultGate>{() => <One id={String(params.id)} />}</VaultGate>;
 }
