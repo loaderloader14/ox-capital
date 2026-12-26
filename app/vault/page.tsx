@@ -88,7 +88,7 @@ export default function VaultPage() {
     <main className="mx-auto max-w-6xl px-5 py-14 md:px-8">
       <div className="text-center">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/ox-vault.jpg" alt="Ox Vault, Business Builder Package: a golden bull inside a vault door" width={1000} height={1000} className="mx-auto h-auto w-[min(440px,86vw)]" />
+        <img src="/ox-vault.png" alt="Ox Vault, Business Builder Package: a golden bull inside a vault door" width={1000} height={1000} className="mx-auto h-auto w-[min(440px,86vw)]" />
         <div className="eyebrow mt-4">For groups and communities</div>
         <h1 className="font-display gold-text mt-2 text-[clamp(30px,4.5vw,50px)] font-semibold">Build your own business with Ox Vault</h1>
         <div className="rule mt-6" aria-hidden="true" />

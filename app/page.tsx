@@ -120,7 +120,7 @@ export default function Home() {
       <section className="mx-auto max-w-6xl px-5 pt-24 md:px-8">
         <div className="card flex flex-col items-center gap-6 p-10 text-center md:flex-row md:p-12 md:text-left">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/ox-vault.jpg" alt="Ox Vault, Business Builder Package" width={1000} height={1000} className="h-44 w-auto rounded-xl" />
+          <img src="/ox-vault.png" alt="Ox Vault, Business Builder Package" width={1000} height={1000} className="h-44 w-auto" />
           <div className="flex-1">
             <div className="eyebrow">For groups and communities</div>
             <h2 className="font-display gold-text mt-2 text-[clamp(26px,3vw,36px)] font-semibold">The Ox Vault Package</h2>
