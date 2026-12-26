@@ -80,6 +80,20 @@ export default function Home() {
       <section className="mx-auto max-w-6xl px-5 pt-24 md:px-8">
         <div className="card flex flex-col items-center gap-6 p-10 text-center md:flex-row md:p-12 md:text-left">
           {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/members-vault.webp" alt="Ox Capital Members Vault" width={1000} height={973} className="h-44 w-auto" />
+          <div className="flex-1">
+            <div className="eyebrow">For our members</div>
+            <h2 className="font-display gold-text mt-2 text-[clamp(26px,3vw,36px)] font-semibold">The Members Vault</h2>
+            <p className="mt-3 max-w-[56ch] text-base leading-7">Your private members area. Get our lessons and guides, downloads, recorded Zoom calls, tools and resources and bonus content, and track your own account growth with Account Progression.</p>
+            <p className="mt-2 text-sm text-[#b9a778]">Free for approved members.</p>
+          </div>
+          <Link href="/signup" className="btn btn-gold">Join free</Link>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-5 pt-8 md:px-8">
+        <div className="card flex flex-col items-center gap-6 p-10 text-center md:flex-row md:p-12 md:text-left">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/ox-vault.png" alt="Ox Vault, Business Builder Package" width={1000} height={1000} className="h-44 w-auto" />
           <div className="flex-1">
             <div className="eyebrow">For groups and communities</div>
