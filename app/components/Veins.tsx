@@ -46,7 +46,7 @@ export default function Veins() {
           px += Math.cos(a) * s;
           py += Math.sin(a) * s;
           pts.push([px, py]);
-          if (depth < 3 && r() < 0.11) vein(px, py, a + (r() < 0.5 ? -1 : 1) * (0.45 + r() * 0.8), len * (0.35 + r() * 0.3), width * 0.6, depth + 1);
+          if (depth < 3 && r() < 0.05) vein(px, py, a + (r() < 0.5 ? -1 : 1) * (0.45 + r() * 0.8), len * (0.35 + r() * 0.3), width * 0.6, depth + 1);
         }
         ctx.beginPath();
         ctx.moveTo(pts[0][0], pts[0][1]);
@@ -70,7 +70,7 @@ export default function Veins() {
 
       // Keep the density the same on every screen size: the number of veins follows the area,
       // and their length is capped, so a big monitor does not get a thicker tangle.
-      const n = Math.max(8, Math.round(12 * ((w * h) / (1440 * 900))) + 4);
+      const n = Math.max(5, Math.round(7 * ((w * h) / (1440 * 900))) + 2);
       const maxLen = Math.min(Math.max(w, h), 1500);
       for (let k = 0; k < n; k++) {
         const side = r();
