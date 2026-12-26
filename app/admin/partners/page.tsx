@@ -102,7 +102,7 @@ function Manager({ userId }: { userId: string }) {
 
   return (
     <main className="mx-auto max-w-4xl px-5 py-12">
-      <Link href="/dashboard" className="text-sm text-[#b9a778] hover:text-[#f4de9c]">&larr; Dashboard</Link>
+      <Link href="/admin" className="text-sm text-[#b9a778] hover:text-[#f4de9c]">&larr; Admin home</Link>
       <h1 className="font-display gold-text mt-3 text-4xl font-semibold">Admin: Ox Vault partners</h1>
       <p className="mt-2 text-sm text-[#b9a778]">{pending} waiting for approval. Approve a business, then use Edit details to set up their account manager, website and bot.</p>
       {msg && <p className="mt-3 text-sm text-emerald-300">{msg}</p>}

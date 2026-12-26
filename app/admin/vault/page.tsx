@@ -47,7 +47,7 @@ function Manager({ userId }: { userId: string }) {
 
   return (
     <main className="mx-auto max-w-4xl px-5 py-12">
-      <Link href="/dashboard" className="text-sm text-[#b9a778] hover:text-[#f4de9c]">&larr; Dashboard</Link>
+      <Link href="/admin" className="text-sm text-[#b9a778] hover:text-[#f4de9c]">&larr; Admin home</Link>
       <h1 className="font-display gold-text mt-3 text-4xl font-semibold">Admin: Ox Vault applications</h1>
       {rows.length === 0 && <p className="mt-6 text-[#b9a778]">No applications yet.</p>}
       <div className="mt-6 space-y-4">

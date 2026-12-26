@@ -97,7 +97,7 @@ function Manager({ userId }: { userId: string }) {
 
   return (
     <main className="mx-auto max-w-4xl px-5 py-12">
-      <Link href="/dashboard" className="text-sm text-[#b9a778] hover:text-[#f4de9c]">&larr; Dashboard</Link>
+      <Link href="/admin" className="text-sm text-[#b9a778] hover:text-[#f4de9c]">&larr; Admin home</Link>
       <h1 className="font-display gold-text mt-3 text-4xl font-semibold">Admin: Vault content</h1>
       <p className="mt-2 text-sm text-[#b9a778]">Lessons and guides are managed in Admin: lessons. This page is for downloads, recorded calls, tools and bonus content.</p>
 

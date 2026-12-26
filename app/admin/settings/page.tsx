@@ -70,7 +70,7 @@ function Manager({ userId }: { userId: string }) {
 
   return (
     <main className="mx-auto max-w-3xl px-5 py-12">
-      <Link href="/dashboard" className="text-sm text-[#b9a778] hover:text-[#f4de9c]">&larr; Dashboard</Link>
+      <Link href="/admin" className="text-sm text-[#b9a778] hover:text-[#f4de9c]">&larr; Admin home</Link>
       <h1 className="font-display gold-text mt-3 text-4xl font-semibold">Admin: links and events</h1>
 
       <form onSubmit={save} className="card mt-6 space-y-4 p-6">
