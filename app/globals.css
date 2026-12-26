@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+:root {
+  --ox-black: #050403;
+  --ox-gold: #d8b259;
+  --ox-gold-hi: #f4de9c;
+  --ox-ink: #ebdcb4;
+  --ox-muted: #b9a778;
+}
+
+html, body {
+  background: var(--ox-black);
+  color: var(--ox-ink);
+  font-family: "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-display {
+  font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+}
+
+.gold-text {
+  background: linear-gradient(180deg, #f4de9c, #d8b259 55%, #8d6c27);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.veins {
+  background:
+    radial-gradient(ellipse 60% 40% at 50% 0%, rgba(216, 178, 89, 0.14), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 90% 100%, rgba(216, 178, 89, 0.08), transparent 70%);
+}
