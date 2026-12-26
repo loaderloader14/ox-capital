@@ -38,7 +38,18 @@ function Vault() {
         <p className="mx-auto mt-4 max-w-[52ch] text-lg leading-8">Welcome to the Vault. Everything for approved members lives here.</p>
       </div>
 
-      <Link href="/lessons" className="card lift mt-12 flex flex-col items-center gap-4 p-8 text-center sm:flex-row sm:text-left">
+      <Link href="/members/progression" className="card lift mt-12 flex flex-col items-center gap-4 p-8 text-center sm:flex-row sm:text-left">
+        <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#d8b259" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M3 17l6-6 4 4 8-8M15 7h6v6" />
+        </svg>
+        <div className="flex-1">
+          <h2 className="font-display text-2xl font-semibold text-[#f4de9c]">Account Progression</h2>
+          <p className="mt-1 text-sm leading-6">Connect your MT5 account and track your growth with a gold and red profit and loss calendar.</p>
+        </div>
+        <span className="btn btn-gold">Open</span>
+      </Link>
+
+      <Link href="/lessons" className="card lift mt-6 flex flex-col items-center gap-4 p-8 text-center sm:flex-row sm:text-left">
         <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#d8b259" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v15H5.5C4.7 19 4 18.3 4 17.5v-12zM20 5.5c0-.8-.7-1.5-1.5-1.5H13v15h5.5c.8 0 1.5-.7 1.5-1.5v-12z" />
         </svg>
