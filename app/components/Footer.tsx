@@ -12,15 +12,17 @@ export default function Footer() {
             <span className="font-display text-xl font-bold tracking-[.26em] text-[#f4de9c]">OX CAPITAL</span>
           </div>
           <p className="mt-4 max-w-sm text-sm leading-6 text-[#b9a778]">
-            Automated trading, members-only lessons and copy trading from Ox Capital Trading Group.
+            Learn from three dedicated traders. Free membership with signals, live calls and lessons.
           </p>
         </div>
         <div>
           <div className="eyebrow">Explore</div>
           <ul className="mt-4 space-y-2">
-            <li><Link href="/#plans" className={link}>Plans</Link></li>
-            <li><Link href="/#how" className={link}>How it works</Link></li>
-            <li><Link href="/lessons" className={link}>Lessons</Link></li>
+            <li><Link href="/#included" className={link}>What you get</Link></li>
+            <li><Link href="/#traders" className={link}>The traders</Link></li>
+            <li><Link href="/vault" className={link}>Ox Vault</Link></li>
+            <li><Link href="/markets" className={link}>Markets</Link></li>
+            <li><Link href="/about" className={link}>About</Link></li>
           </ul>
         </div>
         <div>

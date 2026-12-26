@@ -1,20 +1,31 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Gate from "@/app/components/Gate";
 import { supabase } from "@/app/lib/supabase";
+import { lessonThumb } from "@/app/lib/lessonThumb";
 
-type Lesson = { id: string; title: string; summary: string | null; position: number };
+type Lesson = {
+  id: string;
+  title: string;
+  summary: string | null;
+  position: number;
+  category: string | null;
+  thumbnail_url: string | null;
+  video_url: string | null;
+};
 
 function List() {
   const [lessons, setLessons] = useState<Lesson[] | null>(null);
   const [error, setError] = useState("");
+  const [cat, setCat] = useState("All");
+  const [q, setQ] = useState("");
 
   useEffect(() => {
     supabase
       .from("lessons")
-      .select("id,title,summary,position")
+      .select("id,title,summary,position,category,thumbnail_url,video_url")
       .eq("published", true)
       .order("position", { ascending: true })
       .then(({ data, error: err }) => {
@@ -23,22 +34,72 @@ function List() {
       });
   }, []);
 
+  const cats = useMemo(() => {
+    const set = new Set<string>();
+    (lessons || []).forEach((l) => l.category && set.add(l.category));
+    return ["All", ...Array.from(set)];
+  }, [lessons]);
+
+  const shown = (lessons || []).filter((l) => {
+    if (cat !== "All" && l.category !== cat) return false;
+    const t = q.trim().toLowerCase();
+    if (!t) return true;
+    return (l.title + " " + (l.summary || "")).toLowerCase().includes(t);
+  });
+
   return (
-    <main className="mx-auto max-w-4xl px-5 py-14">
+    <main className="mx-auto max-w-6xl px-5 py-14 md:px-8">
       <div className="eyebrow">Members&rsquo; library</div>
       <h1 className="font-display gold-text mt-2 text-4xl font-semibold">Lessons</h1>
       <div className="rule mt-6 !mx-0" aria-hidden="true" />
+
+      {lessons && lessons.length > 0 && (
+        <div className="mt-8 flex flex-wrap items-center gap-3">
+          {cats.map((c) => (
+            <button
+              key={c}
+              type="button"
+              onClick={() => setCat(c)}
+              className={"rounded-full border px-4 py-1.5 text-sm transition " + (cat === c ? "border-[#f4de9c] bg-[#d8b259]/20 text-[#f4de9c]" : "border-[#d8b259]/40 text-[#ebdcb4] hover:border-[#f4de9c]")}
+            >
+              {c}
+            </button>
+          ))}
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search lessons" aria-label="Search lessons" className="field !mt-0 ml-auto !w-full sm:!w-64" />
+        </div>
+      )}
+
       {error && <p className="mt-6 text-red-400">{error}</p>}
       {!error && lessons === null && <p className="mt-6 text-[#b9a778]">Loading...</p>}
       {lessons && lessons.length === 0 && <p className="mt-6 text-[#b9a778]">No lessons yet. Please check back soon.</p>}
-      <div className="mt-10 space-y-5">
-        {lessons?.map((l, i) => (
-          <Link key={l.id} href={"/lessons/" + l.id} className="card block p-7">
-            <div className="text-xs uppercase tracking-[.2em] text-[#b9a778]">Lesson {i + 1}</div>
-            <h2 className="font-display mt-1 text-2xl font-semibold text-[#f4de9c]">{l.title}</h2>
-            {l.summary && <p className="mt-2 text-sm leading-6">{l.summary}</p>}
-          </Link>
-        ))}
+      {lessons && lessons.length > 0 && shown.length === 0 && <p className="mt-6 text-[#b9a778]">No lessons match that search.</p>}
+
+      <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {shown.map((l) => {
+          const thumb = lessonThumb(l.thumbnail_url, l.video_url);
+          return (
+            <Link key={l.id} href={"/lessons/" + l.id} className="card lift block overflow-hidden">
+              <div className="relative aspect-video w-full bg-black/60">
+                {thumb ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={thumb} alt="" className="h-full w-full object-cover" loading="lazy" />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src="/emblem.png" alt="" width={110} height={91} className="h-16 w-auto opacity-50" />
+                  </div>
+                )}
+                {l.category && (
+                  <span className="absolute left-3 top-3 rounded-full bg-black/75 px-3 py-1 text-[11px] uppercase tracking-[.16em] text-[#f4de9c]">{l.category}</span>
+                )}
+              </div>
+              <div className="p-5">
+                <h2 className="font-display text-xl font-semibold leading-snug text-[#f4de9c]">{l.title}</h2>
+                {l.summary && <p className="mt-2 text-sm leading-6">{l.summary}</p>}
+              </div>
+            </Link>
+          );
+        })}
       </div>
     </main>
   );

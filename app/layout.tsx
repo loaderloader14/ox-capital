@@ -6,7 +6,7 @@ import Veins from "@/app/components/Veins";
 
 export const metadata: Metadata = {
   title: "Ox Capital Trading Group",
-  description: "Automated trading, members-only lessons and copy trading from Ox Capital Trading Group.",
+  description: "Learn from three dedicated traders. Free membership with signals, live Zoom calls, in-person lessons and a members-only lessons library.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
