@@ -31,6 +31,9 @@ export default function Footer() {
             <li><Link href="/login" className={link}>Log in</Link></li>
             <li><Link href="/partner" className={link}>Ox Vault partner login</Link></li>
             <li><Link href="/risk-warning" className={link}>Risk warning</Link></li>
+            <li><Link href="/privacy" className={link}>Privacy policy</Link></li>
+            <li><Link href="/terms" className={link}>Terms of use</Link></li>
+            <li><Link href="/data-deletion" className={link}>Data deletion</Link></li>
           </ul>
         </div>
       </div>

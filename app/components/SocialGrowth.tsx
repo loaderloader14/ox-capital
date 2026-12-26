@@ -415,6 +415,38 @@ export default function SocialGrowth({ userId }: { userId: string }) {
   const g7 = growth(mine, 7);
   const g30 = growth(mine, 30);
 
+  // all accounts added together, day by day (an account counts from its first number, so adding one does not make a jump)
+  const combined = useMemo<Stat[]>(() => {
+    const series = (accts || []).map((a) => perAcct.get(a.id) || []).filter((x) => x.length > 0);
+    if (series.length === 0) return [];
+    const days = Array.from(new Set(series.flatMap((x) => x.map((r) => r.day)))).sort();
+    const idx = series.map(() => -1);
+    return days.map((day) => {
+      let total = 0;
+      series.forEach((x, i) => {
+        while (idx[i] + 1 < x.length && x[idx[i] + 1].day <= day) idx[i]++;
+        total += (idx[i] >= 0 ? x[idx[i]] : x[0]).followers;
+      });
+      return { account_id: "all", day, followers: total, views: null, source: "auto" };
+    });
+  }, [accts, perAcct]);
+
+  const byPlatform = useMemo(() => {
+    return PLATFORMS.map((p) => {
+      const list = (accts || []).filter((a) => a.platform === p.key);
+      let now = 0;
+      let change = 0;
+      list.forEach((a) => {
+        const g = growth(perAcct.get(a.id) || [], 30);
+        if (g.now !== null) {
+          now += g.now;
+          change += g.change;
+        }
+      });
+      return { p, count: list.length, now, change };
+    }).filter((x) => x.count > 0);
+  }, [accts, perAcct]);
+
   const totals = useMemo(() => {
     let now = 0;
     let change = 0;
@@ -505,6 +537,24 @@ export default function SocialGrowth({ userId }: { userId: string }) {
               <div className={tile}><div className={lab}>Last 30 days</div><div className="mt-1 text-xl font-semibold" style={{ color: col(totals.change) }}>{signed(totals.change)}</div></div>
               <div className={tile + " col-span-2 md:col-span-1"}><div className={lab}>Accounts</div><div className="mt-1 text-xl font-semibold text-[#f4de9c]">{accts.length}</div></div>
             </div>
+          )}
+
+          {accts.length > 0 && (
+            <section className="card mt-6 p-5 md:p-7" aria-labelledby="sg-all">
+              <h2 id="sg-all" className="font-display text-2xl font-semibold text-[#f4de9c]">Audience growth, all platforms</h2>
+              <FollowersChart stats={combined} unit="followers" />
+              <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                {byPlatform.map((x) => (
+                  <div key={x.p.key} className={tile}>
+                    <div className={lab}>{x.p.label}</div>
+                    <div className="mt-1 flex items-baseline gap-3">
+                      <span className="text-xl font-semibold text-[#f4de9c]">{num(x.now)}</span>
+                      <span className="text-sm font-semibold" style={{ color: col(x.change) }}>{signed(x.change)} in 30 days</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
           )}
 
           {accts.length > 0 && (
