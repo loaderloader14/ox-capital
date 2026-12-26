@@ -370,6 +370,7 @@ export default function SocialGrowth({ userId }: { userId: string }) {
   const [newHandle, setNewHandle] = useState("");
   const [busy, setBusy] = useState(false);
   const [meta, setMeta] = useState<{ appId: string; configId: string } | null>(null);
+  const [tt, setTt] = useState<{ key: string; scopes: string } | null>(null);
   const [igMsg, setIgMsg] = useState<{ status: string; message: string | null } | null>(null);
 
   const [mDay, setMDay] = useState(todayKey());
@@ -403,11 +404,12 @@ export default function SocialGrowth({ userId }: { userId: string }) {
     supabase
       .from("site_settings")
       .select("key,value")
-      .in("key", ["meta_app_id", "meta_config_id"])
+      .in("key", ["meta_app_id", "meta_config_id", "tiktok_client_key", "tiktok_scopes"])
       .then(({ data }) => {
         const m: Record<string, string> = {};
         (data || []).forEach((r: { key: string; value: string }) => (m[r.key] = r.value));
         if (m.meta_app_id && m.meta_config_id) setMeta({ appId: m.meta_app_id, configId: m.meta_config_id });
+        if (m.tiktok_client_key) setTt({ key: m.tiktok_client_key, scopes: m.tiktok_scopes || "user.info.basic,user.info.stats,video.list" });
       });
   }, []);
 
@@ -433,18 +435,35 @@ export default function SocialGrowth({ userId }: { userId: string }) {
     const arr = new Uint8Array(16);
     crypto.getRandomValues(arr);
     const state = Array.from(arr, (b) => b.toString(16).padStart(2, "0")).join("");
-    try { localStorage.setItem("ox_ig_state", state); } catch {}
+    try { localStorage.setItem("ox_social_state", "instagram:" + state); } catch {}
     const url =
       "https://www.facebook.com/dialog/oauth?client_id=" + encodeURIComponent(meta.appId) +
       "&config_id=" + encodeURIComponent(meta.configId) +
       "&override_default_response_type=true&response_type=code" +
       "&redirect_uri=" + encodeURIComponent("https://www.ox-capital.co.uk/social/callback") +
-      "&state=" + state;
+      "&state=instagram:" + state;
     window.location.href = url;
   }
 
+  function connectTikTok() {
+    if (!tt) return;
+    if (window.location.hostname !== "www.ox-capital.co.uk" && window.location.hostname !== "localhost") {
+      window.location.href = "https://www.ox-capital.co.uk/partner";
+      return;
+    }
+    const arr = new Uint8Array(16);
+    crypto.getRandomValues(arr);
+    const state = Array.from(arr, (b) => b.toString(16).padStart(2, "0")).join("");
+    try { localStorage.setItem("ox_social_state", "tiktok:" + state); } catch {}
+    window.location.href =
+      "https://www.tiktok.com/v2/auth/authorize/?client_key=" + encodeURIComponent(tt.key) +
+      "&scope=" + encodeURIComponent(tt.scopes) +
+      "&response_type=code&redirect_uri=" + encodeURIComponent("https://www.ox-capital.co.uk/social/callback") +
+      "&state=tiktok:" + state;
+  }
+
   useEffect(() => {
-    if (!accts?.some((a) => (a.platform === "youtube" || a.platform === "instagram") && (a.status === "pending" || a.sync_requested))) return;
+    if (!accts?.some((a) => (a.platform === "youtube" || a.platform === "instagram" || a.platform === "tiktok") && (a.status === "pending" || a.sync_requested))) return;
     const t = setInterval(load, 15000);
     return () => clearInterval(t);
   }, [accts, load]);
@@ -463,7 +482,7 @@ export default function SocialGrowth({ userId }: { userId: string }) {
   const mine = acct ? perAcct.get(acct.id) || [] : [];
   const info = acct ? plat(acct.platform) : PLATFORMS[0];
   const noun = acct?.platform === "youtube" || acct?.platform === "tiktok" ? "videos" : "posts";
-  const isAuto = info.auto || (acct?.platform === "instagram" && !!acct?.auto_connected);
+  const isAuto = info.auto || ((acct?.platform === "instagram" || acct?.platform === "tiktok") && !!acct?.auto_connected);
   const myVideos = acct ? videos.filter((v) => v.account_id === acct.id) : [];
   const commentsTotal = myVideos.reduce((t, v) => t + v.comments, 0);
   const g7 = growth(mine, 7);
@@ -694,18 +713,21 @@ export default function SocialGrowth({ userId }: { userId: string }) {
           {msg && <p className="mt-4 text-sm text-emerald-300">{msg}</p>}
           {err && <p className="mt-4 text-sm text-red-400">{err}</p>}
 
-          {meta && accts.length < 6 && (
+          {(meta || tt) && accts.length < 6 && (
             <div className="card mt-6 p-6 md:p-8">
-              <h2 className="font-display text-2xl font-semibold text-[#f4de9c]">Connect Instagram automatically</h2>
+              <h2 className="font-display text-2xl font-semibold text-[#f4de9c]">Connect Instagram and TikTok automatically</h2>
               <p className="mt-2 max-w-[70ch] text-sm leading-6 text-[#b9a778]">
-                Log in with Instagram and we read your followers, posts, views, likes, comments and lost followers by ourselves. We can only read: we never post or change anything. Your Instagram must be a Business or Creator account that sits in a Meta business portfolio.
+                Log in and we read your followers, posts and videos, views, likes and comments by ourselves. We can only read: we never post or change anything. Instagram must be a Business or Creator account that sits in a Meta business portfolio.
               </p>
               {igMsg && (
                 <p className={"mt-3 text-sm " + (igMsg.status === "error" ? "text-red-400" : "text-emerald-300")}>
                   {igMsg.status === "error" ? igMsg.message || "The last connection did not work." : "Your last connection is being read now. This takes a minute or two."}
                 </p>
               )}
-              <button type="button" onClick={connectInstagram} className="btn btn-gold mt-4">Connect Instagram</button>
+              <div className="mt-4 flex flex-wrap gap-3">
+                {meta && <button type="button" onClick={connectInstagram} className="btn btn-gold">Connect Instagram</button>}
+                {tt && <button type="button" onClick={connectTikTok} className="btn btn-gold">Connect TikTok</button>}
+              </div>
             </div>
           )}
 
