@@ -100,7 +100,7 @@ function ukSlot(iso: string): { day: string; band: number } {
   return { day, band: band < 0 ? 3 : band };
 }
 
-function BestTime({ videos }: { videos: Video[] }) {
+function BestTime({ videos, noun }: { videos: Video[]; noun: string }) {
   const cutoff = Date.now() - 2 * 86400000;
   const usable = videos.filter((v) => v.views > 0 && new Date(v.published_at).getTime() < cutoff);
   const cells: { sum: number; n: number }[][] = DAYS.map(() => BANDS.map(() => ({ sum: 0, n: 0 })));
@@ -119,7 +119,7 @@ function BestTime({ videos }: { videos: Video[] }) {
     byBand[band].n += 1;
   });
   if (usable.length < 5) {
-    return <p className="mt-4 rounded-xl border border-[#d8b259]/25 p-6 text-sm text-[#b9a778]">The best-time breakdown appears once there are at least 5 videos that are more than 2 days old. Right now there {usable.length === 1 ? "is" : "are"} {usable.length}.</p>;
+    return <p className="mt-4 rounded-xl border border-[#d8b259]/25 p-6 text-sm text-[#b9a778]">The best-time breakdown appears once there are at least 5 {noun} that are more than 2 days old. Right now there {usable.length === 1 ? "is" : "are"} {usable.length}.</p>;
   }
   const avg = (c: { sum: number; n: number }) => (c.n ? c.sum / c.n : null);
   let max = 0;
@@ -176,14 +176,14 @@ function BestTime({ videos }: { videos: Video[] }) {
           </tbody>
         </table>
       </div>
-      <p className="mt-3 text-xs leading-6 text-[#b9a778]">Engagement is likes plus comments divided by views. Times are UK time. Based on {usable.length} videos that are more than 2 days old. More videos make this more accurate.</p>
+      <p className="mt-3 text-xs leading-6 text-[#b9a778]">Engagement is likes plus comments divided by views. Times are UK time. Based on {usable.length} {noun} that are more than 2 days old. More {noun} make this more accurate.</p>
     </div>
   );
 }
 
-function RecentVideos({ videos }: { videos: Video[] }) {
+function RecentVideos({ videos, noun }: { videos: Video[]; noun: string }) {
   const [shown, setShown] = useState(6);
-  if (videos.length === 0) return <p className="mt-4 rounded-xl border border-[#d8b259]/25 p-6 text-sm text-[#b9a778]">Your videos appear here after the first update.</p>;
+  if (videos.length === 0) return <p className="mt-4 rounded-xl border border-[#d8b259]/25 p-6 text-sm text-[#b9a778]">Your {noun} appear here after the first update.</p>;
   return (
     <div className="mt-4">
       <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
@@ -209,7 +209,7 @@ function RecentVideos({ videos }: { videos: Video[] }) {
           );
         })}
       </div>
-      {videos.length > shown && <button type="button" onClick={() => setShown(shown + 6)} className="btn btn-ghost mt-5">Show more videos</button>}
+      {videos.length > shown && <button type="button" onClick={() => setShown(shown + 6)} className="btn btn-ghost mt-5">Show more {noun}</button>}
     </div>
   );
 }
@@ -462,6 +462,7 @@ export default function SocialGrowth({ userId }: { userId: string }) {
   const acct = accts?.find((a) => a.id === sel) || null;
   const mine = acct ? perAcct.get(acct.id) || [] : [];
   const info = acct ? plat(acct.platform) : PLATFORMS[0];
+  const noun = acct?.platform === "youtube" || acct?.platform === "tiktok" ? "videos" : "posts";
   const isAuto = info.auto || (acct?.platform === "instagram" && !!acct?.auto_connected);
   const myVideos = acct ? videos.filter((v) => v.account_id === acct.id) : [];
   const commentsTotal = myVideos.reduce((t, v) => t + v.comments, 0);
@@ -648,7 +649,7 @@ export default function SocialGrowth({ userId }: { userId: string }) {
               {isAuto && (
                 <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
                   <div className={tile}><div className={lab}>Total views</div><div className="mt-1 text-xl font-semibold text-[#f4de9c]">{acct.total_views === null || acct.total_views === undefined ? "-" : num(Number(acct.total_views))}</div></div>
-                  <div className={tile}><div className={lab}>Videos</div><div className="mt-1 text-xl font-semibold text-[#f4de9c]">{acct.video_count === null || acct.video_count === undefined ? "-" : num(acct.video_count)}</div></div>
+                  <div className={tile}><div className={lab}>{noun[0].toUpperCase() + noun.slice(1)}</div><div className="mt-1 text-xl font-semibold text-[#f4de9c]">{acct.video_count === null || acct.video_count === undefined ? "-" : num(acct.video_count)}</div></div>
                   <div className={tile}><div className={lab}>Comments (latest {myVideos.length})</div><div className="mt-1 text-xl font-semibold text-[#f4de9c]">{num(commentsTotal)}</div></div>
                   <div className={tile}><div className={lab}>Likes (latest {myVideos.length})</div><div className="mt-1 text-xl font-semibold text-[#f4de9c]">{num(myVideos.reduce((t, v) => t + v.likes, 0))}</div></div>
                 </div>
@@ -667,16 +668,16 @@ export default function SocialGrowth({ userId }: { userId: string }) {
               {isAuto ? (
                 <>
                   <section className="card mt-6 p-5 md:p-7" aria-labelledby="sg-v">
-                    <h2 id="sg-v" className="font-display text-2xl font-semibold text-[#f4de9c]">Recent videos</h2>
-                    <RecentVideos videos={myVideos} />
+                    <h2 id="sg-v" className="font-display text-2xl font-semibold text-[#f4de9c]">Recent {noun}</h2>
+                    <RecentVideos videos={myVideos} noun={noun} />
                   </section>
                   <section className="card mt-6 p-5 md:p-7" aria-labelledby="sg-b">
-                    <h2 id="sg-b" className="font-display text-2xl font-semibold text-[#f4de9c]">Best time to upload</h2>
-                    <BestTime videos={myVideos} />
+                    <h2 id="sg-b" className="font-display text-2xl font-semibold text-[#f4de9c]">Best time to post</h2>
+                    <BestTime videos={myVideos} noun={noun} />
                   </section>
                 </>
               ) : (
-                <p className="mt-6 rounded-xl border border-[#d8b259]/25 p-5 text-sm leading-6 text-[#b9a778]">Recent videos, views, comments and the best time to post appear for {info.label} once automatic {info.label} updates are switched on. YouTube already has them.</p>
+                <p className="mt-6 rounded-xl border border-[#d8b259]/25 p-5 text-sm leading-6 text-[#b9a778]">Recent posts, views, comments and the best time to post appear for {info.label} once automatic {info.label} updates are switched on. YouTube already has them.</p>
               )}
 
               <section className="card mt-6 p-5 md:p-7">
