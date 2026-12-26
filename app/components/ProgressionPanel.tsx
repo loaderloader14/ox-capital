@@ -19,6 +19,7 @@ type Conn = {
 };
 type Day = { day: string; pnl: number; deposits: number; trades: number; wins: number };
 
+const CURRENCIES = ["GBP", "USD", "EUR", "AUD", "CAD", "CHF", "JPY", "NZD", "SGD", "ZAR", "AED"];
 const SERVERS = ["MonetaMarkets-Live", "MonetaMarkets-Demo"];
 const GOLD = "#d8b259";
 const GOLD_LIGHT = "#f4de9c";
@@ -371,15 +372,58 @@ export default function ProgressionPanel({ userId }: { userId: string }) {
   const conn = conns?.find((c) => c.id === sel) || null;
   const cur = conn?.currency || null;
 
+  const [disp, setDisp] = useState("");
+  const [rate, setRate] = useState<number | null>(null);
+  const [rateErr, setRateErr] = useState("");
+
+  useEffect(() => {
+    try {
+      const v = window.localStorage.getItem("ox_display_currency");
+      if (v) setDisp(v);
+    } catch {}
+  }, []);
+
+  useEffect(() => {
+    setRate(null);
+    setRateErr("");
+    if (!cur || !disp || disp === cur) return;
+    let dead = false;
+    fetch("https://api.frankfurter.dev/v1/latest?base=" + encodeURIComponent(cur) + "&symbols=" + encodeURIComponent(disp))
+      .then((r) => r.json())
+      .then((j) => {
+        if (dead) return;
+        const v = j && j.rates ? Number(j.rates[disp]) : NaN;
+        if (v > 0) setRate(v);
+        else setRateErr("Could not get the exchange rate for that currency right now.");
+      })
+      .catch(() => {
+        if (!dead) setRateErr("Could not get the exchange rate right now. Showing your account currency.");
+      });
+    return () => {
+      dead = true;
+    };
+  }, [cur, disp]);
+
+  function pickCurrency(v: string) {
+    setDisp(v);
+    try {
+      window.localStorage.setItem("ox_display_currency", v);
+    } catch {}
+  }
+
+  const mult = rate && disp && disp !== cur ? rate : 1;
+  const shownCur = mult !== 1 ? disp : cur;
+  const daysShown = useMemo(() => (mult === 1 ? days : days.map((d) => ({ ...d, pnl: d.pnl * mult }))), [days, mult]);
+
   const stats = useMemo(() => {
-    const traded = days.filter((d) => d.trades > 0);
+    const traded = daysShown.filter((d) => d.trades > 0);
     const total = traded.reduce((s, d) => s + d.pnl, 0);
     const winDays = traded.filter((d) => d.pnl > 0).length;
     const best = traded.reduce<Day | null>((b, d) => (!b || d.pnl > b.pnl ? d : b), null);
     const worst = traded.reduce<Day | null>((b, d) => (!b || d.pnl < b.pnl ? d : b), null);
     const trades = traded.reduce((s, d) => s + d.trades, 0);
     return { total, winRate: traded.length ? Math.round((winDays / traded.length) * 100) : null, best, worst, trades, daysCount: traded.length };
-  }, [days]);
+  }, [daysShown]);
 
   async function refresh() {
     if (!conn) return;
@@ -446,11 +490,20 @@ export default function ProgressionPanel({ userId }: { userId: string }) {
                 </div>
               </div>
               {msg && <p className="mt-2 text-sm text-emerald-300">{msg}</p>}
+              <div className="mt-4 flex flex-wrap items-center gap-3 text-sm">
+                <label htmlFor="dispcur" className="text-[#b9a778]">Show amounts in</label>
+                <select id="dispcur" value={disp} onChange={(e) => pickCurrency(e.target.value)} className="field !mt-0 !w-auto !py-1.5">
+                  <option value="">Account currency{cur ? " (" + cur + ")" : ""}</option>
+                  {CURRENCIES.filter((c) => c !== cur).map((c) => <option key={c} value={c}>{c}</option>)}
+                </select>
+                {mult !== 1 && <span className="text-xs text-[#b9a778]">Converted from {cur} at today&rsquo;s rate (1 {cur} = {rate?.toFixed(4)} {disp}). Approximate. Your broker&rsquo;s figures stay in {cur}.</span>}
+                {rateErr && <span className="text-xs text-red-300">{rateErr}</span>}
+              </div>
 
               <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
-                <div className={stat}><div className="text-xs uppercase tracking-[.16em] text-[#b9a778]">Balance</div><div className="mt-1 text-xl font-semibold text-[#f4de9c]">{conn.balance === null ? "-" : money(Number(conn.balance), cur)}</div></div>
-                <div className={stat}><div className="text-xs uppercase tracking-[.16em] text-[#b9a778]">Equity</div><div className="mt-1 text-xl font-semibold text-[#f4de9c]">{conn.equity === null ? "-" : money(Number(conn.equity), cur)}</div></div>
-                <div className={stat}><div className="text-xs uppercase tracking-[.16em] text-[#b9a778]">Total profit and loss</div><div className="mt-1 text-xl font-semibold" style={{ color: stats.total < 0 ? RED : GOLD_LIGHT }}>{money(stats.total, cur, true)}</div></div>
+                <div className={stat}><div className="text-xs uppercase tracking-[.16em] text-[#b9a778]">Balance</div><div className="mt-1 text-xl font-semibold text-[#f4de9c]">{conn.balance === null ? "-" : money(Number(conn.balance) * mult, shownCur)}</div></div>
+                <div className={stat}><div className="text-xs uppercase tracking-[.16em] text-[#b9a778]">Equity</div><div className="mt-1 text-xl font-semibold text-[#f4de9c]">{conn.equity === null ? "-" : money(Number(conn.equity) * mult, shownCur)}</div></div>
+                <div className={stat}><div className="text-xs uppercase tracking-[.16em] text-[#b9a778]">Total profit and loss</div><div className="mt-1 text-xl font-semibold" style={{ color: stats.total < 0 ? RED : GOLD_LIGHT }}>{money(stats.total, shownCur, true)}</div></div>
                 <div className={stat}><div className="text-xs uppercase tracking-[.16em] text-[#b9a778]">Winning days</div><div className="mt-1 text-xl font-semibold text-[#f4de9c]">{stats.winRate === null ? "-" : stats.winRate + "%"}</div><div className="text-xs text-[#b9a778]">{stats.daysCount} trading days, {stats.trades} trades</div></div>
               </div>
             </>
@@ -460,16 +513,16 @@ export default function ProgressionPanel({ userId }: { userId: string }) {
 
           <section className="card mt-6 p-5 md:p-7" aria-labelledby="growth">
             <h2 id="growth" className="font-display text-2xl font-semibold text-[#f4de9c]">Account growth</h2>
-            <GrowthChart days={days} currency={cur} />
+            <GrowthChart days={daysShown} currency={shownCur} />
           </section>
 
           <section className="card mt-6 p-5 md:p-7" aria-labelledby="cal">
             <h2 id="cal" className="font-display text-2xl font-semibold text-[#f4de9c]">Profit and loss calendar</h2>
-            <Calendar key={(conn?.id || "none") + days.length} days={days} currency={cur} />
+            <Calendar key={(conn?.id || "none") + days.length + (shownCur || "")} days={daysShown} currency={shownCur} />
             {(stats.best || stats.worst) && (
               <p className="mt-5 text-xs text-[#b9a778]">
-                {stats.best && <>Best day {new Date(stats.best.day + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" })}: {money(stats.best.pnl, cur, true)}. </>}
-                {stats.worst && stats.worst.pnl < 0 && <>Worst day {new Date(stats.worst.day + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" })}: {money(stats.worst.pnl, cur, true)}.</>}
+                {stats.best && <>Best day {new Date(stats.best.day + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" })}: {money(stats.best.pnl, shownCur, true)}. </>}
+                {stats.worst && stats.worst.pnl < 0 && <>Worst day {new Date(stats.worst.day + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" })}: {money(stats.worst.pnl, shownCur, true)}.</>}
               </p>
             )}
           </section>
