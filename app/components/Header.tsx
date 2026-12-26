@@ -23,6 +23,7 @@ export default function Header() {
           <Link href="/vault" className={link + " hidden md:inline"}>Ox Vault</Link>
           <Link href="/markets" className={link + " hidden lg:inline"}>Markets</Link>
           <Link href="/about" className={link + " hidden lg:inline"}>About</Link>
+          <Link href="/contact" className={link + " hidden lg:inline"}>Contact</Link>
           {session ? (
             <>
               <Link href="/lessons" className={link}>Lessons</Link>

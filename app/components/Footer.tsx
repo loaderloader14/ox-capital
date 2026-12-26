@@ -23,6 +23,7 @@ export default function Footer() {
             <li><Link href="/vault" className={link}>Ox Vault</Link></li>
             <li><Link href="/markets" className={link}>Markets</Link></li>
             <li><Link href="/about" className={link}>About</Link></li>
+            <li><Link href="/contact" className={link}>Contact</Link></li>
           </ul>
         </div>
         <div>

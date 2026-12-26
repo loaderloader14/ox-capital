@@ -107,7 +107,7 @@ function Cards({ userId, email }: { userId: string; email: string }) {
       {isAdmin && (
         <>
           <h2 className="font-display mt-14 text-2xl font-semibold text-[#f4de9c]">Admin</h2>
-          <div className="mt-4 grid gap-6 md:grid-cols-3">
+          <div className="mt-4 grid gap-6 md:grid-cols-4">
             <Link href="/admin/lessons" className="card lift block border-[#f4de9c]/50 p-6">
               <h3 className="font-display text-xl font-semibold text-[#f4de9c]">Lessons</h3>
               <p className="mt-1 text-sm">Add, publish and remove lessons.</p>
@@ -115,6 +115,10 @@ function Cards({ userId, email }: { userId: string; email: string }) {
             <Link href="/admin/settings" className="card lift block border-[#f4de9c]/50 p-6">
               <h3 className="font-display text-xl font-semibold text-[#f4de9c]">Links and events</h3>
               <p className="mt-1 text-sm">Telegram, Zoom and in-person dates.</p>
+            </Link>
+            <Link href="/admin/messages" className="card lift block border-[#f4de9c]/50 p-6">
+              <h3 className="font-display text-xl font-semibold text-[#f4de9c]">Contact messages</h3>
+              <p className="mt-1 text-sm">Messages from the Contact page.</p>
             </Link>
             <Link href="/admin/vault" className="card lift block border-[#f4de9c]/50 p-6">
               <h3 className="font-display text-xl font-semibold text-[#f4de9c]">Ox Vault applications</h3>
