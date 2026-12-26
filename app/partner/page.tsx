@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import PartnerGate from "@/app/components/PartnerGate";
+import SocialGrowth from "@/app/components/SocialGrowth";
 import { supabase } from "@/app/lib/supabase";
 import type { Partner } from "@/app/lib/usePartnerAccess";
 
@@ -15,7 +16,7 @@ const SECTIONS = [
   { key: "recording", title: "Recorded calls", blurb: "Replays of partner calls and training.", action: "Watch" },
 ];
 
-const MENU = [{ key: "overview", title: "Overview" }, ...SECTIONS.map((s) => ({ key: s.key, title: s.title }))];
+const MENU = [{ key: "overview", title: "Overview" }, { key: "social", title: "Social growth" }, ...SECTIONS.map((s) => ({ key: s.key, title: s.title }))];
 
 const STATUS: Record<string, { label: string; cls: string }> = {
   not_started: { label: "Not started yet", cls: "border-[#d8b259]/40 text-[#b9a778]" },
@@ -73,7 +74,7 @@ function Overview({ partner }: { partner: Partner | null }) {
   );
 }
 
-function Area({ partner }: { partner: Partner | null }) {
+function Area({ partner, userId }: { partner: Partner | null; userId: string }) {
   const [items, setItems] = useState<Item[] | null>(null);
   const [error, setError] = useState("");
   const [tab, setTab] = useState("overview");
@@ -121,6 +122,7 @@ function Area({ partner }: { partner: Partner | null }) {
 
         <div className="min-w-0">
           {tab === "overview" && <Overview partner={partner} />}
+          {tab === "social" && <SocialGrowth userId={userId} />}
           {sec && (
             <section>
               <h2 className="font-display text-3xl font-semibold text-[#f4de9c]">{sec.title}</h2>
@@ -161,5 +163,5 @@ function Area({ partner }: { partner: Partner | null }) {
 }
 
 export default function PartnerPage() {
-  return <PartnerGate>{(_s, partner) => <Area partner={partner} />}</PartnerGate>;
+  return <PartnerGate>{(s, partner) => <Area partner={partner} userId={s.user.id} />}</PartnerGate>;
 }

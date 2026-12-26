@@ -1,0 +1,393 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { supabase } from "@/app/lib/supabase";
+
+type Acct = {
+  id: string;
+  platform: "instagram" | "tiktok" | "youtube";
+  handle: string;
+  display_name: string | null;
+  status: string;
+  status_message: string | null;
+  sync_requested: boolean;
+  last_synced_at: string | null;
+};
+type Stat = { account_id: string; day: string; followers: number; source: string };
+
+const PLATFORMS = [
+  { key: "instagram", label: "Instagram", unit: "followers", auto: false },
+  { key: "tiktok", label: "TikTok", unit: "followers", auto: false },
+  { key: "youtube", label: "YouTube", unit: "subscribers", auto: true },
+] as const;
+
+const GOLD = "#d8b259";
+const GOLD_LIGHT = "#f4de9c";
+const RED = "#ef5b5b";
+
+const plat = (k: string) => PLATFORMS.find((p) => p.key === k) || PLATFORMS[0];
+const num = (n: number) => new Intl.NumberFormat("en-GB").format(Math.round(n));
+const signed = (n: number) => (n > 0 ? "+" : n < 0 ? "-" : "") + num(Math.abs(n));
+const todayKey = () => new Date().toISOString().slice(0, 10);
+
+function daysAgoKey(n: number) {
+  const d = new Date();
+  d.setDate(d.getDate() - n);
+  return d.toISOString().slice(0, 10);
+}
+
+// Latest number, and the change compared with n days ago (or the first number we have).
+function growth(stats: Stat[], n: number) {
+  if (stats.length === 0) return { now: null as number | null, change: 0, pct: null as number | null };
+  const now = stats[stats.length - 1].followers;
+  const key = daysAgoKey(n);
+  let base = stats[0].followers;
+  for (const s of stats) {
+    if (s.day <= key) base = s.followers;
+  }
+  const change = now - base;
+  return { now, change, pct: base > 0 ? (change / base) * 100 : null };
+}
+
+function FollowersChart({ stats, unit }: { stats: Stat[]; unit: string }) {
+  const [range, setRange] = useState<"30" | "90" | "all">("all");
+  const [hover, setHover] = useState<number | null>(null);
+
+  const pts = useMemo(() => {
+    if (range === "all") return stats;
+    const key = daysAgoKey(Number(range));
+    return stats.filter((s) => s.day >= key);
+  }, [stats, range]);
+
+  const W = 860;
+  const H = 280;
+  const L = 64;
+  const R = 16;
+  const T = 16;
+  const B = 34;
+
+  if (pts.length < 2) {
+    return <p className="mt-6 rounded-xl border border-[#d8b259]/25 p-6 text-sm text-[#b9a778]">The growth chart appears once there are at least two days of numbers.</p>;
+  }
+
+  const vals = pts.map((p) => p.followers);
+  let min = Math.min(...vals);
+  let max = Math.max(...vals);
+  if (min === max) {
+    min -= 1;
+    max += 1;
+  }
+  const pad = (max - min) * 0.12;
+  min = Math.max(0, min - pad);
+  max += pad;
+  const t0 = new Date(pts[0].day + "T00:00:00").getTime();
+  const t1 = new Date(pts[pts.length - 1].day + "T00:00:00").getTime();
+  const x = (d: string) => L + ((new Date(d + "T00:00:00").getTime() - t0) / Math.max(1, t1 - t0)) * (W - L - R);
+  const y = (v: number) => T + (1 - (v - min) / (max - min)) * (H - T - B);
+  const line = pts.map((p, i) => (i ? "L" : "M") + x(p.day).toFixed(1) + " " + y(p.followers).toFixed(1)).join(" ");
+  const area = line + " L" + x(pts[pts.length - 1].day).toFixed(1) + " " + (H - B) + " L" + x(pts[0].day).toFixed(1) + " " + (H - B) + " Z";
+  const ticks = [0, 1, 2, 3, 4].map((i) => min + ((max - min) * i) / 4);
+  const fmtDay = (d: string) => new Date(d + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  const hp = hover !== null ? pts[hover] : null;
+
+  function onMove(e: React.MouseEvent<SVGSVGElement>) {
+    const r = e.currentTarget.getBoundingClientRect();
+    const px = ((e.clientX - r.left) / r.width) * W;
+    let best = 0;
+    let bd = Infinity;
+    pts.forEach((p, i) => {
+      const d = Math.abs(x(p.day) - px);
+      if (d < bd) {
+        bd = d;
+        best = i;
+      }
+    });
+    setHover(best);
+  }
+
+  return (
+    <div className="mt-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-h-[24px] text-sm">
+          {hp ? (
+            <>
+              <span className="text-[#b9a778]">{fmtDay(hp.day)}</span>
+              <span className="ml-3 font-semibold text-[#f4de9c]">{num(hp.followers)} {unit}</span>
+            </>
+          ) : (
+            <span className="text-[#b9a778]">Hover over the chart to see a day</span>
+          )}
+        </div>
+        <div className="flex gap-2 text-xs">
+          {(["30", "90", "all"] as const).map((r) => (
+            <button key={r} type="button" onClick={() => setRange(r)} className={"rounded-full border px-3 py-1 " + (range === r ? "border-[#f4de9c] bg-[#d8b259]/20 text-[#f4de9c]" : "border-[#d8b259]/40 text-[#ebdcb4]")}>
+              {r === "all" ? "All" : r + " days"}
+            </button>
+          ))}
+        </div>
+      </div>
+      <svg viewBox={"0 0 " + W + " " + H} className="mt-3 w-full" role="img" aria-label={"Growth chart. " + num(vals[vals.length - 1]) + " " + unit + " now."} onMouseMove={onMove} onMouseLeave={() => setHover(null)}>
+        <defs>
+          <linearGradient id="sg-fill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor={GOLD} stopOpacity="0.35" />
+            <stop offset="1" stopColor={GOLD} stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        {ticks.map((v, i) => (
+          <g key={i}>
+            <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="#d8b259" strokeOpacity="0.12" />
+            <text x={L - 8} y={y(v) + 4} textAnchor="end" fontSize="11" fill="#b9a778">{num(v)}</text>
+          </g>
+        ))}
+        <path d={area} fill="url(#sg-fill)" />
+        <path d={line} fill="none" stroke={GOLD_LIGHT} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+        <text x={L} y={H - 10} fontSize="11" fill="#b9a778">{fmtDay(pts[0].day)}</text>
+        <text x={W - R} y={H - 10} textAnchor="end" fontSize="11" fill="#b9a778">{fmtDay(pts[pts.length - 1].day)}</text>
+        {hp && (
+          <g>
+            <line x1={x(hp.day)} x2={x(hp.day)} y1={T} y2={H - B} stroke="#f4de9c" strokeOpacity="0.4" strokeDasharray="3 3" />
+            <circle cx={x(hp.day)} cy={y(hp.followers)} r="5" fill="#050403" stroke={GOLD_LIGHT} strokeWidth="2" />
+          </g>
+        )}
+      </svg>
+    </div>
+  );
+}
+
+export default function SocialGrowth({ userId }: { userId: string }) {
+  const [accts, setAccts] = useState<Acct[] | null>(null);
+  const [stats, setStats] = useState<Stat[]>([]);
+  const [sel, setSel] = useState<string | null>(null);
+  const [showAdd, setShowAdd] = useState(false);
+  const [msg, setMsg] = useState("");
+  const [err, setErr] = useState("");
+
+  const [newPlat, setNewPlat] = useState<string>("youtube");
+  const [newHandle, setNewHandle] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const [mDay, setMDay] = useState(todayKey());
+  const [mVal, setMVal] = useState("");
+
+  const load = useCallback(async () => {
+    const { data: a } = await supabase
+      .from("social_accounts")
+      .select("id,platform,handle,display_name,status,status_message,sync_requested,last_synced_at")
+      .eq("user_id", userId)
+      .order("created_at", { ascending: true });
+    const list = (a as Acct[]) || [];
+    setAccts(list);
+    setSel((cur) => (cur && list.some((x) => x.id === cur) ? cur : list[0]?.id ?? null));
+    if (list.length) {
+      const { data: s } = await supabase.from("social_stats").select("account_id,day,followers,source").in("account_id", list.map((x) => x.id)).order("day", { ascending: true }).range(0, 4999);
+      setStats(((s as Stat[]) || []).map((r) => ({ ...r, followers: Number(r.followers) })));
+    } else {
+      setStats([]);
+    }
+  }, [userId]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  useEffect(() => {
+    if (!accts?.some((a) => a.platform === "youtube" && (a.status === "pending" || a.sync_requested))) return;
+    const t = setInterval(load, 15000);
+    return () => clearInterval(t);
+  }, [accts, load]);
+
+  const perAcct = useMemo(() => {
+    const m = new Map<string, Stat[]>();
+    stats.forEach((s) => {
+      const arr = m.get(s.account_id) || [];
+      arr.push(s);
+      m.set(s.account_id, arr);
+    });
+    return m;
+  }, [stats]);
+
+  const acct = accts?.find((a) => a.id === sel) || null;
+  const mine = acct ? perAcct.get(acct.id) || [] : [];
+  const info = acct ? plat(acct.platform) : PLATFORMS[0];
+  const g7 = growth(mine, 7);
+  const g30 = growth(mine, 30);
+
+  const totals = useMemo(() => {
+    let now = 0;
+    let change = 0;
+    (accts || []).forEach((a) => {
+      const g = growth(perAcct.get(a.id) || [], 30);
+      if (g.now !== null) {
+        now += g.now;
+        change += g.change;
+      }
+    });
+    return { now, change };
+  }, [accts, perAcct]);
+
+  function cleanHandle(raw: string): string {
+    let h = raw.trim();
+    const m = h.match(/(?:youtube\.com\/|instagram\.com\/|tiktok\.com\/)@?([A-Za-z0-9._-]+)/i);
+    if (m) h = m[1];
+    return h.replace(/^@+/, "").replace(/\s+/g, "").slice(0, 60);
+  }
+
+  async function addAccount(e: React.FormEvent) {
+    e.preventDefault();
+    if (busy) return;
+    const handle = cleanHandle(newHandle);
+    if (!handle) return setErr("Please type the account name (the part after the @).");
+    setBusy(true);
+    setErr("");
+    setMsg("");
+    const { error } = await supabase.from("social_accounts").insert({ user_id: userId, platform: newPlat, handle });
+    setBusy(false);
+    if (error) return setErr(error.message.includes("duplicate") ? "That account is already added." : error.message.includes("row-level") ? "You can add up to 6 accounts." : "Sorry, we could not add that account. Please try again.");
+    setNewHandle("");
+    setShowAdd(false);
+    setMsg(newPlat === "youtube" ? "Added. Your subscriber count appears within a few minutes." : "Added. Type in your current follower count below to start your chart.");
+    load();
+  }
+
+  async function saveNumber(e: React.FormEvent) {
+    e.preventDefault();
+    if (!acct) return;
+    const v = Number(mVal.replace(/[, ]/g, ""));
+    if (!Number.isInteger(v) || v < 0) return setErr("Please type the number of followers as a whole number.");
+    setErr("");
+    setMsg("");
+    const upd = await supabase.from("social_stats").update({ followers: v }).eq("account_id", acct.id).eq("day", mDay).eq("source", "manual").select("day");
+    if (upd.error) return setErr("Sorry, we could not save that number.");
+    if (!upd.data || upd.data.length === 0) {
+      const ins = await supabase.from("social_stats").insert({ account_id: acct.id, day: mDay, followers: v, source: "manual" });
+      if (ins.error) return setErr(ins.error.message.includes("duplicate") ? "That day already has an automatic number." : "Sorry, we could not save that number.");
+    }
+    setMVal("");
+    setMsg("Saved.");
+    load();
+  }
+
+  async function refresh() {
+    if (!acct) return;
+    await supabase.from("social_accounts").update({ sync_requested: true }).eq("id", acct.id);
+    setMsg("Refresh requested. Your numbers update within a few minutes.");
+    load();
+  }
+
+  async function remove() {
+    if (!acct) return;
+    if (!window.confirm("Remove @" + acct.handle + "? Its saved numbers will be deleted.")) return;
+    await supabase.from("social_accounts").delete().eq("id", acct.id);
+    setMsg("");
+    load();
+  }
+
+  const tile = "rounded-xl border border-[#d8b259]/25 bg-black/40 p-4";
+  const lab = "text-xs uppercase tracking-[.16em] text-[#b9a778]";
+  const col = (n: number) => (n < 0 ? RED : GOLD_LIGHT);
+
+  return (
+    <div>
+      <h1 className="font-display gold-text text-4xl font-semibold md:text-5xl">Social growth</h1>
+      <div className="rule mt-5 !mx-0" aria-hidden="true" />
+      <p className="mt-4 max-w-[62ch] text-base leading-7">Watch your followers grow across Instagram, TikTok and YouTube, all in one place.</p>
+
+      {accts === null && <p className="mt-8 text-[#b9a778]">Loading...</p>}
+
+      {accts && (
+        <>
+          {accts.length > 0 && (
+            <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3">
+              <div className={tile}><div className={lab}>Total audience</div><div className="mt-1 text-xl font-semibold text-[#f4de9c]">{num(totals.now)}</div></div>
+              <div className={tile}><div className={lab}>Last 30 days</div><div className="mt-1 text-xl font-semibold" style={{ color: col(totals.change) }}>{signed(totals.change)}</div></div>
+              <div className={tile + " col-span-2 md:col-span-1"}><div className={lab}>Accounts</div><div className="mt-1 text-xl font-semibold text-[#f4de9c]">{accts.length}</div></div>
+            </div>
+          )}
+
+          {accts.length > 0 && (
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              {accts.map((a) => (
+                <button key={a.id} type="button" onClick={() => setSel(a.id)} className={"rounded-full border px-4 py-2 text-sm transition " + (sel === a.id ? "border-[#f4de9c] bg-[#d8b259]/20 text-[#f4de9c]" : "border-[#d8b259]/40 text-[#ebdcb4] hover:border-[#f4de9c]")}>
+                  {plat(a.platform).label} &middot; @{a.handle}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {acct && (
+            <>
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-3 text-sm">
+                <p className={acct.status === "error" ? "text-red-400" : "text-[#b9a778]"}>
+                  {info.auto
+                    ? acct.status === "connected"
+                      ? "Updating automatically" + (acct.last_synced_at ? ", last checked " + new Date(acct.last_synced_at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }) : "")
+                      : acct.status === "error"
+                      ? acct.status_message || "Could not read this account right now."
+                      : "Waiting for the first update. This can take a few minutes."
+                    : "Type in your number below. Automatic updates for " + info.label + " are coming."}
+                </p>
+                <div className="flex flex-wrap gap-3">
+                  {info.auto && <button type="button" onClick={refresh} className="rounded-full border border-[#d8b259]/60 px-4 py-1.5 text-[#f4de9c] hover:bg-[#d8b259]/15">Refresh now</button>}
+                  <button type="button" onClick={remove} className="rounded-full border border-red-400/50 px-4 py-1.5 text-red-300 hover:bg-red-500/10">Remove</button>
+                </div>
+              </div>
+
+              <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
+                <div className={tile}><div className={lab}>{info.unit} now</div><div className="mt-1 text-xl font-semibold text-[#f4de9c]">{g7.now === null ? "-" : num(g7.now)}</div></div>
+                <div className={tile}><div className={lab}>Last 7 days</div><div className="mt-1 text-xl font-semibold" style={{ color: col(g7.change) }}>{g7.now === null ? "-" : signed(g7.change)}</div></div>
+                <div className={tile}><div className={lab}>Last 30 days</div><div className="mt-1 text-xl font-semibold" style={{ color: col(g30.change) }}>{g30.now === null ? "-" : signed(g30.change)}</div></div>
+                <div className={tile}><div className={lab}>30-day growth</div><div className="mt-1 text-xl font-semibold" style={{ color: col(g30.change) }}>{g30.pct === null ? "-" : (g30.pct > 0 ? "+" : "") + g30.pct.toFixed(1) + "%"}</div></div>
+              </div>
+
+              <section className="card mt-6 p-5 md:p-7" aria-labelledby="sg-h">
+                <h2 id="sg-h" className="font-display text-2xl font-semibold text-[#f4de9c]">{info.label} growth</h2>
+                <FollowersChart stats={mine} unit={info.unit} />
+              </section>
+
+              <section className="card mt-6 p-5 md:p-7">
+                <h2 className="font-display text-xl font-semibold text-[#f4de9c]">{info.auto ? "Add a number by hand (optional)" : "Add today\u2019s number"}</h2>
+                <form onSubmit={saveNumber} className="mt-4 flex flex-wrap items-end gap-4">
+                  <label className="block text-sm">Date<input type="date" value={mDay} max={todayKey()} onChange={(e) => setMDay(e.target.value)} required className="field !w-auto" /></label>
+                  <label className="block text-sm">{info.unit[0].toUpperCase() + info.unit.slice(1)}<input value={mVal} onChange={(e) => setMVal(e.target.value)} inputMode="numeric" required className="field !w-44" /></label>
+                  <button type="submit" className="btn btn-gold">Save</button>
+                </form>
+              </section>
+            </>
+          )}
+
+          {msg && <p className="mt-4 text-sm text-emerald-300">{msg}</p>}
+          {err && <p className="mt-4 text-sm text-red-400">{err}</p>}
+
+          <div className="mt-6">
+            {accts.length >= 6 ? (
+              <p className="text-sm text-[#b9a778]">You have added the maximum of 6 accounts.</p>
+            ) : !showAdd ? (
+              <button type="button" onClick={() => { setShowAdd(true); setErr(""); }} className="btn btn-gold">{accts.length === 0 ? "Add a social account" : "Add another account"}</button>
+            ) : (
+              <form onSubmit={addAccount} className="card p-6 md:p-8">
+                <div className="flex items-start justify-between gap-4">
+                  <h2 className="font-display text-2xl font-semibold text-[#f4de9c]">Add a social account</h2>
+                  <button type="button" onClick={() => setShowAdd(false)} className="text-sm text-[#b9a778] hover:text-[#f4de9c]">Cancel</button>
+                </div>
+                <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                  <label className="block text-sm">Platform
+                    <select value={newPlat} onChange={(e) => setNewPlat(e.target.value)} className="field">
+                      {PLATFORMS.map((p) => <option key={p.key} value={p.key}>{p.label}</option>)}
+                    </select>
+                  </label>
+                  <label className="block text-sm">Account name (without the @)<input value={newHandle} onChange={(e) => setNewHandle(e.target.value)} placeholder="e.g. oxcapital" maxLength={80} required className="field" /></label>
+                </div>
+                <p className="mt-3 text-xs leading-6 text-[#b9a778]">
+                  {newPlat === "youtube"
+                    ? "We read your public subscriber count automatically, so your channel needs to show its subscriber count. Use your channel handle."
+                    : "For now you type in your follower count and we draw your growth chart. Automatic updates for " + plat(newPlat).label + " are coming."}
+                </p>
+                <button type="submit" disabled={busy} className="btn btn-gold mt-4">{busy ? "Adding..." : "Add account"}</button>
+              </form>
+            )}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
