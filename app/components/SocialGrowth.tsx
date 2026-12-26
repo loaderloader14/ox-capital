@@ -14,9 +14,10 @@ type Acct = {
   last_synced_at: string | null;
   total_views: number | null;
   video_count: number | null;
+  auto_connected: boolean | null;
 };
-type Stat = { account_id: string; day: string; followers: number; views: number | null; source: string };
-type Video = { account_id: string; video_id: string; title: string | null; thumbnail_url: string | null; published_at: string; views: number; likes: number; comments: number };
+type Stat = { account_id: string; day: string; followers: number; views: number | null; source: string; gained?: number | null; lost?: number | null };
+type Video = { account_id: string; video_id: string; title: string | null; thumbnail_url: string | null; published_at: string; views: number; likes: number; comments: number; permalink?: string | null };
 
 const PLATFORMS = [
   { key: "instagram", label: "Instagram", unit: "followers", auto: false },
@@ -63,9 +64,14 @@ function monthly(stats: Stat[]): MonthRow[] {
     const r = rows.get(m) || { month: m, end: stats[i].followers, gained: 0, lost: 0, views: null };
     r.end = stats[i].followers;
     if (i > 0) {
-      const d = stats[i].followers - stats[i - 1].followers;
-      if (d > 0) r.gained += d;
-      else r.lost += -d;
+      if (stats[i].gained !== null && stats[i].gained !== undefined) {
+        r.gained += stats[i].gained as number;
+        r.lost += (stats[i].lost as number) || 0;
+      } else {
+        const d = stats[i].followers - stats[i - 1].followers;
+        if (d > 0) r.gained += d;
+        else r.lost += -d;
+      }
       const v1 = stats[i].views;
       const v0 = stats[i - 1].views;
       if (v1 !== null && v1 !== undefined && v0 !== null && v0 !== undefined && v1 >= v0) r.views = (r.views || 0) + (v1 - v0);
@@ -184,7 +190,7 @@ function RecentVideos({ videos }: { videos: Video[] }) {
         {videos.slice(0, shown).map((v) => {
           const eng = v.views > 0 ? ((v.likes + v.comments) / v.views) * 100 : 0;
           return (
-            <a key={v.video_id} href={"https://www.youtube.com/watch?v=" + v.video_id} target="_blank" rel="noopener noreferrer" className="card lift flex flex-col overflow-hidden">
+            <a key={v.video_id} href={v.permalink || "https://www.youtube.com/watch?v=" + v.video_id} target="_blank" rel="noopener noreferrer" className="card lift flex flex-col overflow-hidden">
               {v.thumbnail_url && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={v.thumbnail_url} alt="" className="aspect-video w-full object-cover" loading="lazy" />
@@ -363,6 +369,7 @@ export default function SocialGrowth({ userId }: { userId: string }) {
   const [newPlat, setNewPlat] = useState<string>("youtube");
   const [newHandle, setNewHandle] = useState("");
   const [busy, setBusy] = useState(false);
+  const [meta, setMeta] = useState<{ appId: string; configId: string } | null>(null);
 
   const [mDay, setMDay] = useState(todayKey());
   const [mVal, setMVal] = useState("");
@@ -370,17 +377,17 @@ export default function SocialGrowth({ userId }: { userId: string }) {
   const load = useCallback(async () => {
     const { data: a } = await supabase
       .from("social_accounts")
-      .select("id,platform,handle,display_name,status,status_message,sync_requested,last_synced_at,total_views,video_count")
+      .select("id,platform,handle,display_name,status,status_message,sync_requested,last_synced_at,total_views,video_count,auto_connected")
       .eq("user_id", userId)
       .order("created_at", { ascending: true });
     const list = (a as Acct[]) || [];
     setAccts(list);
     setSel((cur) => (cur && list.some((x) => x.id === cur) ? cur : list[0]?.id ?? null));
     if (list.length) {
-      const { data: vids } = await supabase.from("social_videos").select("account_id,video_id,title,thumbnail_url,published_at,views,likes,comments").in("account_id", list.map((x) => x.id)).order("published_at", { ascending: false }).limit(300);
+      const { data: vids } = await supabase.from("social_videos").select("account_id,video_id,title,thumbnail_url,published_at,views,likes,comments,permalink").in("account_id", list.map((x) => x.id)).order("published_at", { ascending: false }).limit(300);
       setVideos(((vids as Video[]) || []).map((v) => ({ ...v, views: Number(v.views), likes: Number(v.likes), comments: Number(v.comments) })));
-      const { data: s } = await supabase.from("social_stats").select("account_id,day,followers,views,source").in("account_id", list.map((x) => x.id)).order("day", { ascending: true }).range(0, 4999);
-      setStats(((s as Stat[]) || []).map((r) => ({ ...r, followers: Number(r.followers), views: r.views === null || r.views === undefined ? null : Number(r.views) })));
+      const { data: s } = await supabase.from("social_stats").select("account_id,day,followers,views,source,gained,lost").in("account_id", list.map((x) => x.id)).order("day", { ascending: true }).range(0, 4999);
+      setStats(((s as Stat[]) || []).map((r) => ({ ...r, followers: Number(r.followers), views: r.views === null || r.views === undefined ? null : Number(r.views), gained: r.gained === null || r.gained === undefined ? null : Number(r.gained), lost: r.lost === null || r.lost === undefined ? null : Number(r.lost) })));
     } else {
       setStats([]);
       setVideos([]);
@@ -392,7 +399,34 @@ export default function SocialGrowth({ userId }: { userId: string }) {
   }, [load]);
 
   useEffect(() => {
-    if (!accts?.some((a) => a.platform === "youtube" && (a.status === "pending" || a.sync_requested))) return;
+    supabase
+      .from("site_settings")
+      .select("key,value")
+      .in("key", ["meta_app_id", "meta_config_id"])
+      .then(({ data }) => {
+        const m: Record<string, string> = {};
+        (data || []).forEach((r: { key: string; value: string }) => (m[r.key] = r.value));
+        if (m.meta_app_id && m.meta_config_id) setMeta({ appId: m.meta_app_id, configId: m.meta_config_id });
+      });
+  }, []);
+
+  function connectInstagram() {
+    if (!meta) return;
+    const arr = new Uint8Array(16);
+    crypto.getRandomValues(arr);
+    const state = Array.from(arr, (b) => b.toString(16).padStart(2, "0")).join("");
+    try { sessionStorage.setItem("ox_ig_state", state); } catch {}
+    const url =
+      "https://www.facebook.com/dialog/oauth?client_id=" + encodeURIComponent(meta.appId) +
+      "&config_id=" + encodeURIComponent(meta.configId) +
+      "&override_default_response_type=true&response_type=code" +
+      "&redirect_uri=" + encodeURIComponent("https://www.ox-capital.co.uk/social/callback") +
+      "&state=" + state;
+    window.location.href = url;
+  }
+
+  useEffect(() => {
+    if (!accts?.some((a) => (a.platform === "youtube" || a.platform === "instagram") && (a.status === "pending" || a.sync_requested))) return;
     const t = setInterval(load, 15000);
     return () => clearInterval(t);
   }, [accts, load]);
@@ -410,6 +444,7 @@ export default function SocialGrowth({ userId }: { userId: string }) {
   const acct = accts?.find((a) => a.id === sel) || null;
   const mine = acct ? perAcct.get(acct.id) || [] : [];
   const info = acct ? plat(acct.platform) : PLATFORMS[0];
+  const isAuto = info.auto || (acct?.platform === "instagram" && !!acct?.auto_connected);
   const myVideos = acct ? videos.filter((v) => v.account_id === acct.id) : [];
   const commentsTotal = myVideos.reduce((t, v) => t + v.comments, 0);
   const g7 = growth(mine, 7);
@@ -571,7 +606,7 @@ export default function SocialGrowth({ userId }: { userId: string }) {
             <>
               <div className="mt-6 flex flex-wrap items-center justify-between gap-3 text-sm">
                 <p className={acct.status === "error" ? "text-red-400" : "text-[#b9a778]"}>
-                  {info.auto
+                  {isAuto
                     ? acct.status === "connected"
                       ? "Updating automatically" + (acct.last_synced_at ? ", last checked " + new Date(acct.last_synced_at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }) : "")
                       : acct.status === "error"
@@ -580,7 +615,7 @@ export default function SocialGrowth({ userId }: { userId: string }) {
                     : "Type in your number below. Automatic updates for " + info.label + " are coming."}
                 </p>
                 <div className="flex flex-wrap gap-3">
-                  {info.auto && <button type="button" onClick={refresh} className="rounded-full border border-[#d8b259]/60 px-4 py-1.5 text-[#f4de9c] hover:bg-[#d8b259]/15">Refresh now</button>}
+                  {isAuto && <button type="button" onClick={refresh} className="rounded-full border border-[#d8b259]/60 px-4 py-1.5 text-[#f4de9c] hover:bg-[#d8b259]/15">Refresh now</button>}
                   <button type="button" onClick={remove} className="rounded-full border border-red-400/50 px-4 py-1.5 text-red-300 hover:bg-red-500/10">Remove</button>
                 </div>
               </div>
@@ -592,7 +627,7 @@ export default function SocialGrowth({ userId }: { userId: string }) {
                 <div className={tile}><div className={lab}>30-day growth</div><div className="mt-1 text-xl font-semibold" style={{ color: col(g30.change) }}>{g30.pct === null ? "-" : (g30.pct > 0 ? "+" : "") + g30.pct.toFixed(1) + "%"}</div></div>
               </div>
 
-              {info.auto && (
+              {isAuto && (
                 <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
                   <div className={tile}><div className={lab}>Total views</div><div className="mt-1 text-xl font-semibold text-[#f4de9c]">{acct.total_views === null || acct.total_views === undefined ? "-" : num(Number(acct.total_views))}</div></div>
                   <div className={tile}><div className={lab}>Videos</div><div className="mt-1 text-xl font-semibold text-[#f4de9c]">{acct.video_count === null || acct.video_count === undefined ? "-" : num(acct.video_count)}</div></div>
@@ -611,7 +646,7 @@ export default function SocialGrowth({ userId }: { userId: string }) {
                 <MonthTable stats={mine} />
               </section>
 
-              {info.auto ? (
+              {isAuto ? (
                 <>
                   <section className="card mt-6 p-5 md:p-7" aria-labelledby="sg-v">
                     <h2 id="sg-v" className="font-display text-2xl font-semibold text-[#f4de9c]">Recent videos</h2>
@@ -627,7 +662,7 @@ export default function SocialGrowth({ userId }: { userId: string }) {
               )}
 
               <section className="card mt-6 p-5 md:p-7">
-                <h2 className="font-display text-xl font-semibold text-[#f4de9c]">{info.auto ? "Add a number by hand (optional)" : "Add today\u2019s number"}</h2>
+                <h2 className="font-display text-xl font-semibold text-[#f4de9c]">{isAuto ? "Add a number by hand (optional)" : "Add today\u2019s number"}</h2>
                 <form onSubmit={saveNumber} className="mt-4 flex flex-wrap items-end gap-4">
                   <label className="block text-sm">Date<input type="date" value={mDay} max={todayKey()} onChange={(e) => setMDay(e.target.value)} required className="field !w-auto" /></label>
                   <label className="block text-sm">{info.unit[0].toUpperCase() + info.unit.slice(1)}<input value={mVal} onChange={(e) => setMVal(e.target.value)} inputMode="numeric" required className="field !w-44" /></label>
@@ -639,6 +674,16 @@ export default function SocialGrowth({ userId }: { userId: string }) {
 
           {msg && <p className="mt-4 text-sm text-emerald-300">{msg}</p>}
           {err && <p className="mt-4 text-sm text-red-400">{err}</p>}
+
+          {meta && accts.length < 6 && (
+            <div className="card mt-6 p-6 md:p-8">
+              <h2 className="font-display text-2xl font-semibold text-[#f4de9c]">Connect Instagram automatically</h2>
+              <p className="mt-2 max-w-[70ch] text-sm leading-6 text-[#b9a778]">
+                Log in with Instagram and we read your followers, posts, views, likes, comments and lost followers by ourselves. We can only read: we never post or change anything. Your Instagram must be a Business or Creator account that sits in a Meta business portfolio.
+              </p>
+              <button type="button" onClick={connectInstagram} className="btn btn-gold mt-4">Connect Instagram</button>
+            </div>
+          )}
 
           <div className="mt-6">
             {accts.length >= 6 ? (
