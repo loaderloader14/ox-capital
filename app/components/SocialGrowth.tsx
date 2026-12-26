@@ -370,6 +370,7 @@ export default function SocialGrowth({ userId }: { userId: string }) {
   const [newHandle, setNewHandle] = useState("");
   const [busy, setBusy] = useState(false);
   const [meta, setMeta] = useState<{ appId: string; configId: string } | null>(null);
+  const [igMsg, setIgMsg] = useState<{ status: string; message: string | null } | null>(null);
 
   const [mDay, setMDay] = useState(todayKey());
   const [mVal, setMVal] = useState("");
@@ -409,6 +410,19 @@ export default function SocialGrowth({ userId }: { userId: string }) {
         if (m.meta_app_id && m.meta_config_id) setMeta({ appId: m.meta_app_id, configId: m.meta_config_id });
       });
   }, []);
+
+  useEffect(() => {
+    supabase
+      .from("social_oauth_codes")
+      .select("status,message,created_at")
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .then(({ data }) => {
+        const r = data && data[0];
+        if (r && Date.now() - new Date(r.created_at).getTime() < 86400000 && r.status !== "done") setIgMsg({ status: r.status, message: r.message });
+      });
+  }, [userId, accts]);
 
   function connectInstagram() {
     if (!meta) return;
@@ -685,6 +699,11 @@ export default function SocialGrowth({ userId }: { userId: string }) {
               <p className="mt-2 max-w-[70ch] text-sm leading-6 text-[#b9a778]">
                 Log in with Instagram and we read your followers, posts, views, likes, comments and lost followers by ourselves. We can only read: we never post or change anything. Your Instagram must be a Business or Creator account that sits in a Meta business portfolio.
               </p>
+              {igMsg && (
+                <p className={"mt-3 text-sm " + (igMsg.status === "error" ? "text-red-400" : "text-emerald-300")}>
+                  {igMsg.status === "error" ? igMsg.message || "The last connection did not work." : "Your last connection is being read now. This takes a minute or two."}
+                </p>
+              )}
               <button type="button" onClick={connectInstagram} className="btn btn-gold mt-4">Connect Instagram</button>
             </div>
           )}
