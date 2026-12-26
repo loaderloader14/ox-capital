@@ -3,10 +3,11 @@
 import { useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/app/lib/supabase";
-import { useSession } from "@/app/lib/useSession";
+import { useSession, useIsAdmin } from "@/app/lib/useSession";
 
 export default function Header() {
   const { session, loading } = useSession();
+  const isAdmin = useIsAdmin(session?.user.id);
   const [open, setOpen] = useState(false);
   const link = "whitespace-nowrap text-[13px] uppercase tracking-[.16em] text-[#ebdcb4] transition hover:text-[#f4de9c]";
   const pill = "whitespace-nowrap rounded-full border border-[#d8b259] px-5 py-2 text-[13px] uppercase tracking-[.14em] text-[#f4de9c] transition hover:bg-[#d8b259]/15";
@@ -38,6 +39,7 @@ export default function Header() {
           {session ? (
             <>
               <Link href="/dashboard" className={link}>Dashboard</Link>
+              {isAdmin && <Link href="/admin" className={link}>Admin</Link>}
               <button type="button" onClick={logout} className={pill}>Log out</button>
             </>
           ) : loading ? null : (
@@ -71,6 +73,7 @@ export default function Header() {
           {session ? (
             <>
               <Link href="/dashboard" className={mob} onClick={close}>Dashboard</Link>
+              {isAdmin && <Link href="/admin" className={mob} onClick={close}>Admin</Link>}
               <button type="button" onClick={logout} className="btn btn-ghost mt-5 w-full">Log out</button>
             </>
           ) : loading ? null : (
