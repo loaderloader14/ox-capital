@@ -3,15 +3,25 @@
 import { useEffect, useState } from "react";
 import { nextCalls } from "@/app/lib/schedule";
 
-function countdown(ms: number): string {
-  if (ms <= 0) return "starting now";
-  const mins = Math.floor(ms / 60000);
-  const d = Math.floor(mins / 1440);
-  const h = Math.floor((mins % 1440) / 60);
-  const m = mins % 60;
-  if (d > 0) return d + "d " + h + "h " + m + "m";
-  if (h > 0) return h + "h " + m + "m";
-  return m + "m";
+function parts(ms: number) {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  return {
+    d: Math.floor(total / 86400),
+    h: Math.floor((total % 86400) / 3600),
+    m: Math.floor((total % 3600) / 60),
+    s: total % 60,
+  };
+}
+
+function Box({ value, label }: { value: number; label: string }) {
+  return (
+    <div className="flex min-w-0 flex-1 flex-col items-center rounded-xl border border-[#d8b259]/40 bg-black/50 px-1 py-3">
+      <span className="text-3xl font-semibold leading-none text-[#f4de9c] sm:text-4xl" style={{ fontVariantNumeric: "lining-nums tabular-nums" }}>
+        {String(value).padStart(2, "0")}
+      </span>
+      <span className="mt-2 text-[10px] uppercase tracking-[.2em] text-[#b9a778]">{label}</span>
+    </div>
+  );
 }
 
 export default function NextCalls({ zoomLink }: { zoomLink: string }) {
@@ -19,7 +29,7 @@ export default function NextCalls({ zoomLink }: { zoomLink: string }) {
 
   useEffect(() => {
     setNow(Date.now());
-    const t = setInterval(() => setNow(Date.now()), 30000);
+    const t = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(t);
   }, []);
 
@@ -27,14 +37,23 @@ export default function NextCalls({ zoomLink }: { zoomLink: string }) {
   const calls = nextCalls(now - 90 * 60000, 3).filter((c) => c > now - 90 * 60000).slice(0, 2);
   const first = calls[0];
   const fmt = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZoneName: "short" });
+  const live = first !== undefined && first <= now;
+  const p = first ? parts(first - now) : null;
 
   return (
     <div className="mt-3">
-      {first && (
+      {first && p && (
         <>
-          <div className="text-xs uppercase tracking-[.2em] text-[#b9a778]">Next call</div>
-          <div className="font-display gold-text mt-1 text-3xl font-semibold">{countdown(first - now)}</div>
-          <ul className="mt-3 space-y-1 text-sm">
+          <div className="text-xs uppercase tracking-[.2em] text-[#b9a778]">{live ? "Happening now" : "Next call in"}</div>
+          {!live && (
+            <div className="mt-3 flex gap-2 sm:gap-3" role="timer" aria-label="Time until the next call">
+              <Box value={p.d} label="Days" />
+              <Box value={p.h} label="Hours" />
+              <Box value={p.m} label="Mins" />
+              <Box value={p.s} label="Secs" />
+            </div>
+          )}
+          <ul className="mt-4 space-y-1 text-sm">
             {calls.map((c) => (
               <li key={c}>{fmt.format(new Date(c))}</li>
             ))}
