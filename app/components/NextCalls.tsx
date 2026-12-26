@@ -62,9 +62,9 @@ export default function NextCalls({ zoomLink }: { zoomLink: string }) {
       )}
       <p className="mt-2 text-xs text-[#b9a778]">Every Wednesday and Friday at 8:30pm UK time. Shown in your own time zone.</p>
       {zoomLink ? (
-        <a href={zoomLink} target="_blank" rel="noopener noreferrer" className="btn btn-gold mt-5 !min-h-[44px]">Join on Zoom</a>
+        <a href={zoomLink} target="_blank" rel="noopener noreferrer" className="btn btn-gold mt-5 !min-h-[44px]">Join on Google Meet</a>
       ) : (
-        <p className="mt-4 inline-block rounded-full border border-[#d8b259]/50 px-4 py-1 text-xs uppercase tracking-[.2em] text-[#d8b259]">Zoom link coming soon</p>
+        <p className="mt-4 inline-block rounded-full border border-[#d8b259]/50 px-4 py-1 text-xs uppercase tracking-[.2em] text-[#d8b259]">Google Meet link coming soon</p>
       )}
     </div>
   );

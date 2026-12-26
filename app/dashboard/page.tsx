@@ -52,7 +52,7 @@ function Cards({ userId, email }: { userId: string; email: string }) {
       <div className="mt-10 grid gap-6 md:grid-cols-2">
         <div className="card p-8">
           <Icon d="M3 7h12a2 2 0 012 2v6a2 2 0 01-2 2H3zM17 10l4-2v8l-4-2" />
-          <h2 className="font-display mt-4 text-2xl font-semibold text-[#f4de9c]">Live Zoom calls</h2>
+          <h2 className="font-display mt-4 text-2xl font-semibold text-[#f4de9c]">Live Google Meet calls</h2>
           <NextCalls zoomLink={links["zoom_link"] || ""} />
         </div>
 
@@ -136,7 +136,7 @@ function Cards({ userId, email }: { userId: string; email: string }) {
             </Link>
             <Link href="/admin/settings" className="card lift block border-[#f4de9c]/50 p-6">
               <h3 className="font-display text-xl font-semibold text-[#f4de9c]">Links and events</h3>
-              <p className="mt-1 text-sm">Telegram, Zoom and in-person dates.</p>
+              <p className="mt-1 text-sm">Telegram, Google Meet and in-person dates.</p>
             </Link>
             <Link href="/admin/messages" className="card lift block border-[#f4de9c]/50 p-6">
               <h3 className="font-display text-xl font-semibold text-[#f4de9c]">Contact messages</h3>

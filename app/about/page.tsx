@@ -3,7 +3,7 @@ import Link from "next/link";
 const POINTS = [
   "Three dedicated traders",
   "Live signals on Telegram",
-  "Two Zoom calls every week",
+  "Two Google Meet calls every week",
   "In-person lessons around the UK",
 ];
 

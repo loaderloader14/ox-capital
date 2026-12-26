@@ -10,7 +10,7 @@ type Item = { id: string; title: string; description: string | null; category: s
 
 const SECTIONS = [
   { key: "download", title: "Downloads", blurb: "Guides, PDFs and templates to keep.", action: "Download" },
-  { key: "recording", title: "Recorded calls", blurb: "Replays of the live Zoom calls.", action: "Watch" },
+  { key: "recording", title: "Recorded calls", blurb: "Replays of the live Google Meet calls.", action: "Watch" },
   { key: "tool", title: "Tools and resources", blurb: "Helpful tools, links and resources.", action: "Open" },
   { key: "bonus", title: "Bonus content", blurb: "Extra material just for Vault members.", action: "Open" },
 ];

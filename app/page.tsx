@@ -4,7 +4,7 @@ import WelcomeVideo from "@/app/components/WelcomeVideo";
 
 const INCLUDED = [
   { title: "Trading signals", text: "Trade ideas sent straight to a private Telegram channel for members.", d: "M3 11l18-8-8 18-2-8-8-2z" },
-  { title: "Live Zoom calls", text: "Two calls every week, Wednesday and Friday at 8:30pm UK time.", d: "M3 7h12a2 2 0 012 2v6a2 2 0 01-2 2H3zM17 10l4-2v8l-4-2" },
+  { title: "Live Google Meet calls", text: "Two calls every week, Wednesday and Friday at 8:30pm UK time.", d: "M3 7h12a2 2 0 012 2v6a2 2 0 01-2 2H3zM17 10l4-2v8l-4-2" },
   { title: "In-person lessons", text: "Learn face to face with the traders at lessons held around the UK.", d: "M17 21v-2a4 4 0 00-4-4H7a4 4 0 00-4 4v2M10 11a4 4 0 100-8 4 4 0 000 8zM21 21v-2a4 4 0 00-3-3.9M16 3.1a4 4 0 010 7.8" },
   { title: "Lessons library", text: "A members-only library that takes you from the basics to the strategies we trade.", d: "M4 5.5C4 4.7 4.7 4 5.5 4H11v15H5.5C4.7 19 4 18.3 4 17.5v-12zM20 5.5c0-.8-.7-1.5-1.5-1.5H13v15h5.5c.8 0 1.5-.7 1.5-1.5v-12z" },
 ];
@@ -43,7 +43,7 @@ export default function Home() {
           Learn to trade alongside three dedicated traders.
         </h1>
         <p className="mt-6 max-w-[58ch] text-[clamp(16px,1.6vw,19px)] leading-8 text-[#ebdcb4]">
-          Free membership with live signals, two Zoom calls every week, in-person lessons around the UK and a members-only lessons library.
+          Free membership with live signals, two Google Meet calls every week, in-person lessons around the UK and a members-only lessons library.
         </p>
         <div className="mt-10 flex flex-wrap justify-center gap-4">
           <Link href="/signup" className="btn btn-gold">Join free</Link>
@@ -84,7 +84,7 @@ export default function Home() {
           <div className="flex-1">
             <div className="eyebrow">For our members</div>
             <h2 className="font-display gold-text mt-2 text-[clamp(26px,3vw,36px)] font-semibold">The Members Vault</h2>
-            <p className="mt-3 max-w-[56ch] text-base leading-7">Your private members area. Get our lessons and guides, downloads, recorded Zoom calls, tools and resources and bonus content, and track your own account growth with Account Progression.</p>
+            <p className="mt-3 max-w-[56ch] text-base leading-7">Your private members area. Get our lessons and guides, downloads, recorded Google Meet calls, tools and resources and bonus content, and track your own account growth with Account Progression.</p>
             <p className="mt-2 text-sm text-[#b9a778]">Free for approved members.</p>
           </div>
           <Link href="/signup" className="btn btn-gold">Join free</Link>

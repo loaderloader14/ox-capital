@@ -1,4 +1,4 @@
-// The two weekly Zoom calls: Wednesday and Friday at 8:30pm UK time.
+// The two weekly Google Meet calls: Wednesday and Friday at 8:30pm UK time.
 export const CALL_HOUR = 20;
 export const CALL_MINUTE = 30;
 const CALL_DAYS = [3, 5]; // 3 = Wednesday, 5 = Friday
