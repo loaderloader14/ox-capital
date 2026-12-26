@@ -32,11 +32,11 @@ export default function Header() {
         <nav className="hidden items-center gap-6 lg:flex" aria-label="Main">
           <Link href="/#included" className={link + " hidden 2xl:inline"}>What you get</Link>
           <Link href="/vault" className={link}>Ox Vault</Link>
+          {session && <Link href="/members" className={link}>Members Vault</Link>}
           <Link href="/about" className={link}>About</Link>
           <Link href="/contact" className={link}>Contact</Link>
           {session ? (
             <>
-              <Link href="/members" className={link}>Members Vault</Link>
               <Link href="/dashboard" className={link}>Dashboard</Link>
               <button type="button" onClick={logout} className={pill}>Log out</button>
             </>
@@ -65,11 +65,11 @@ export default function Header() {
         <nav className="border-t border-[#d8b259]/20 bg-[#050403]/95 px-5 pb-6 pt-2 lg:hidden" aria-label="Mobile">
           <Link href="/#included" className={mob} onClick={close}>What you get</Link>
           <Link href="/vault" className={mob} onClick={close}>Ox Vault</Link>
+          {session && <Link href="/members" className={mob} onClick={close}>Members Vault</Link>}
           <Link href="/about" className={mob} onClick={close}>About</Link>
           <Link href="/contact" className={mob} onClick={close}>Contact</Link>
           {session ? (
             <>
-              <Link href="/members" className={mob} onClick={close}>Members Vault</Link>
               <Link href="/dashboard" className={mob} onClick={close}>Dashboard</Link>
               <button type="button" onClick={logout} className="btn btn-ghost mt-5 w-full">Log out</button>
             </>
