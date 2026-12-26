@@ -3,6 +3,7 @@
 
 alter table public.lessons add column if not exists category text;
 alter table public.lessons add column if not exists thumbnail_url text;
+alter table public.lessons add column if not exists file_url text;
 
 create table if not exists public.site_settings (
   key text primary key,
@@ -93,3 +94,18 @@ create policy "admins delete applications" on public.vault_applications
 drop policy if exists "public reads vault link" on public.site_settings;
 create policy "public reads vault link" on public.site_settings
   for select to anon using (key in ('vault_telegram_link', 'welcome_video_url'));
+
+-- The eight guide books (covers are on the site). Content can be added later in Admin: lessons.
+insert into public.lessons (title, summary, category, thumbnail_url, position, published)
+select v.title, v.summary, v.category, v.thumb, v.pos, true
+from (values
+  ('Trading Terms for Beginners', 'The words every trader needs to know, explained simply.', 'Basics', '/covers/trading-terms.webp', 1),
+  ('Trading Cheat Sheet', 'A quick reference you can keep beside your charts.', 'Basics', '/covers/trading-cheat-sheet.webp', 2),
+  ('Premium and Discount Ranges', 'How to tell expensive from cheap inside a price range.', 'Strategy', '/covers/premium-discount.webp', 3),
+  ('Daily Bias', 'How to decide which direction to look for each day.', 'Strategy', '/covers/daily-bias.webp', 4),
+  ('3 Step Liquidity', 'A three step way to read where liquidity sits.', 'Strategy', '/covers/3-step-liquidity.webp', 5),
+  ('Power of 3 and How to Use It', 'The three phases of a daily move and how to trade them.', 'Strategy', '/covers/power-of-3.webp', 6),
+  ('SMT Divergence', 'Spotting when related markets disagree.', 'Strategy', '/covers/smt-divergence.webp', 7),
+  ('ICT Strategy', 'Putting the pieces together into a full trading plan.', 'Strategy', '/covers/ict-strategy.webp', 8)
+) as v(title, summary, category, thumb, pos)
+where not exists (select 1 from public.lessons l where l.title = v.title);

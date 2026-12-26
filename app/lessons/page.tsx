@@ -74,12 +74,12 @@ function List() {
       {lessons && lessons.length === 0 && <p className="mt-6 text-[#b9a778]">No lessons yet. Please check back soon.</p>}
       {lessons && lessons.length > 0 && shown.length === 0 && <p className="mt-6 text-[#b9a778]">No lessons match that search.</p>}
 
-      <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-8 grid gap-4 sm:gap-6 grid-cols-2 lg:grid-cols-4">
         {shown.map((l) => {
           const thumb = lessonThumb(l.thumbnail_url, l.video_url);
           return (
             <Link key={l.id} href={"/lessons/" + l.id} className="card lift block overflow-hidden">
-              <div className="relative aspect-video w-full bg-black/60">
+              <div className={"relative w-full bg-black/60 " + (l.thumbnail_url ? "aspect-[3/4]" : "aspect-video")}>
                 {thumb ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={thumb} alt="" className="h-full w-full object-cover" loading="lazy" />
@@ -93,8 +93,8 @@ function List() {
                   <span className="absolute left-3 top-3 rounded-full bg-black/75 px-3 py-1 text-[11px] uppercase tracking-[.16em] text-[#f4de9c]">{l.category}</span>
                 )}
               </div>
-              <div className="p-5">
-                <h2 className="font-display text-xl font-semibold leading-snug text-[#f4de9c]">{l.title}</h2>
+              <div className="p-4 sm:p-5">
+                <h2 className="font-display text-lg font-semibold leading-snug sm:text-xl text-[#f4de9c]">{l.title}</h2>
                 {l.summary && <p className="mt-2 text-sm leading-6">{l.summary}</p>}
               </div>
             </Link>
