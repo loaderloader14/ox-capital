@@ -68,7 +68,10 @@ export default function Veins() {
         ctx.stroke();
       }
 
-      const n = Math.round(w / 150) + 7;
+      // Keep the density the same on every screen size: the number of veins follows the area,
+      // and their length is capped, so a big monitor does not get a thicker tangle.
+      const n = Math.max(8, Math.round(12 * ((w * h) / (1440 * 900))) + 4);
+      const maxLen = Math.min(Math.max(w, h), 1500);
       for (let k = 0; k < n; k++) {
         const side = r();
         let x: number;
@@ -78,7 +81,7 @@ export default function Veins() {
         else if (side < 0.6) { x = w + 20; y = r() * h; a = Math.PI + (r() - 0.5) * 1.2; }
         else if (side < 0.8) { x = r() * w; y = -20; a = Math.PI / 2 + (r() - 0.5) * 1.2; }
         else { x = r() * w; y = h + 20; a = -Math.PI / 2 + (r() - 0.5) * 1.2; }
-        vein(x, y, a, Math.max(w, h) * (0.5 + r() * 0.6), 1 + r() * 1.6, 0);
+        vein(x, y, a, maxLen * (0.5 + r() * 0.6), 1 + r() * 1.6, 0);
       }
     }
 
