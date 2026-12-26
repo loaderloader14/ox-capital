@@ -102,6 +102,12 @@ function Cards({ userId, email }: { userId: string; email: string }) {
           <h2 className="font-display mt-4 text-2xl font-semibold text-[#f4de9c]">Ox Vault Package</h2>
           <p className="mt-2 text-sm leading-6">Know a group or community that wants to grow? Tell them about the Vault.</p>
         </Link>
+
+        <Link href="/partner" className="card lift block p-8">
+          <Icon d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6" />
+          <h2 className="font-display mt-4 text-2xl font-semibold text-[#f4de9c]">Ox Vault partner area</h2>
+          <p className="mt-2 text-sm leading-6">For businesses and groups on the Ox Vault Package. Your setup, account manager and resources.</p>
+        </Link>
       </div>
 
       {isAdmin && (
@@ -111,6 +117,14 @@ function Cards({ userId, email }: { userId: string; email: string }) {
             <Link href="/admin/members" className="card lift block border-[#f4de9c]/50 p-6">
               <h3 className="font-display text-xl font-semibold text-[#f4de9c]">Vault members</h3>
               <p className="mt-1 text-sm">Approve or pause access.</p>
+            </Link>
+            <Link href="/admin/partners" className="card lift block border-[#f4de9c]/50 p-6">
+              <h3 className="font-display text-xl font-semibold text-[#f4de9c]">Ox Vault partners</h3>
+              <p className="mt-1 text-sm">Approve partners and set up their details.</p>
+            </Link>
+            <Link href="/admin/partner-content" className="card lift block border-[#f4de9c]/50 p-6">
+              <h3 className="font-display text-xl font-semibold text-[#f4de9c]">Partner content</h3>
+              <p className="mt-1 text-sm">Business guides, downloads, signals, calls.</p>
             </Link>
             <Link href="/admin/vault-content" className="card lift block border-[#f4de9c]/50 p-6">
               <h3 className="font-display text-xl font-semibold text-[#f4de9c]">Vault content</h3>

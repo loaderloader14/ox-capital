@@ -99,6 +99,7 @@ export default function VaultPage() {
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-4">
           <a href="#apply" className="btn btn-gold">Apply now</a>
+          <Link href="/partner" className="btn btn-ghost">Partner login</Link>
         </div>
       </div>
 

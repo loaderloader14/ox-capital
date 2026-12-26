@@ -29,6 +29,7 @@ export default function Footer() {
           <ul className="mt-4 space-y-2">
             <li><Link href="/signup" className={link}>Create an account</Link></li>
             <li><Link href="/login" className={link}>Log in</Link></li>
+            <li><Link href="/partner" className={link}>Ox Vault partner login</Link></li>
             <li><Link href="/risk-warning" className={link}>Risk warning</Link></li>
           </ul>
         </div>

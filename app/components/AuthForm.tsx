@@ -1,10 +1,24 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/app/lib/supabase";
 
+// Where to go after logging in: /dashboard, unless a safe on-site ?next= path was given.
+function nextUrl(): string {
+  try {
+    const n = new URLSearchParams(window.location.search).get("next");
+    if (n && n.startsWith("/") && !n.startsWith("//") && !n.includes("\\")) return n;
+  } catch {}
+  return "/dashboard";
+}
+
 export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
+  const [qs, setQs] = useState("");
+  useEffect(() => {
+    const n = new URLSearchParams(window.location.search).get("next");
+    if (n) setQs("?next=" + encodeURIComponent(n));
+  }, []);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -26,12 +40,12 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
       if (mode === "login") {
         const { error: err } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
         if (err) throw err;
-        window.location.href = "/dashboard";
+        window.location.href = nextUrl();
       } else {
         const { data, error: err } = await supabase.auth.signUp({ email: email.trim(), password });
         if (err) throw err;
         if (data.session) {
-          window.location.href = "/dashboard";
+          window.location.href = nextUrl();
         } else {
           setNotice("Check your email for a link to confirm your account, then log in.");
         }
@@ -74,9 +88,9 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
         </form>
         <p className="mt-5 text-center text-sm text-[#b9a778]">
           {mode === "login" ? (
-            <>New here? <Link href="/signup" className="text-[#f4de9c] underline-offset-4 hover:underline">Create an account</Link></>
+            <>New here? <Link href={"/signup" + qs} className="text-[#f4de9c] underline-offset-4 hover:underline">Create an account</Link></>
           ) : (
-            <>Already a member? <Link href="/login" className="text-[#f4de9c] underline-offset-4 hover:underline">Log in</Link></>
+            <>Already a member? <Link href={"/login" + qs} className="text-[#f4de9c] underline-offset-4 hover:underline">Log in</Link></>
           )}
         </p>
       </div>
