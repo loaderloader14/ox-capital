@@ -4,6 +4,7 @@
   --ox-black: #050403;
   --ox-gold: #d8b259;
   --ox-gold-hi: #f4de9c;
+  --ox-gold-lo: #8d6c27;
   --ox-ink: #ebdcb4;
   --ox-muted: #b9a778;
 }
@@ -11,7 +12,9 @@
 html, body {
   background: var(--ox-black);
   color: var(--ox-ink);
-  font-family: "Helvetica Neue", Arial, sans-serif;
+  font-family: "Jost", "Helvetica Neue", Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -20,14 +23,123 @@ html, body {
 }
 
 .gold-text {
-  background: linear-gradient(180deg, #f4de9c, #d8b259 55%, #8d6c27);
+  background: linear-gradient(180deg, #f4de9c, #d8b259 60%, #bd9640);
   -webkit-background-clip: text;
   background-clip: text;
-  color: transparent;
+  -webkit-text-fill-color: transparent;
+  color: var(--ox-gold-hi);
 }
 
-.veins {
+.vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
   background:
-    radial-gradient(ellipse 60% 40% at 50% 0%, rgba(216, 178, 89, 0.14), transparent 70%),
-    radial-gradient(ellipse 50% 40% at 90% 100%, rgba(216, 178, 89, 0.08), transparent 70%);
+    radial-gradient(ellipse 70% 60% at 50% 38%, rgba(5, 4, 3, 0.55), rgba(5, 4, 3, 0) 70%),
+    radial-gradient(ellipse at center, rgba(5, 4, 3, 0) 55%, rgba(5, 4, 3, 0.75) 100%);
+}
+
+.eyebrow {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--ox-muted);
+}
+
+.rule {
+  width: min(260px, 50vw);
+  height: 1px;
+  margin: 0 auto;
+  background: linear-gradient(90deg, transparent, var(--ox-gold), transparent);
+}
+
+.card {
+  border: 1px solid rgba(216, 178, 89, 0.32);
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(20, 15, 6, 0.8), rgba(8, 6, 3, 0.8));
+  backdrop-filter: blur(2px);
+  transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+
+a.card:hover, .card.lift:hover {
+  border-color: var(--ox-gold);
+  transform: translateY(-3px);
+  box-shadow: 0 10px 40px rgba(216, 178, 89, 0.12);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 50px;
+  padding: 0 30px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition: background 0.2s, box-shadow 0.2s;
+  cursor: pointer;
+}
+
+.btn-gold {
+  background: linear-gradient(180deg, var(--ox-gold-hi), var(--ox-gold));
+  color: #1a1305;
+  box-shadow: 0 0 28px rgba(216, 178, 89, 0.28);
+}
+
+.btn-gold:hover {
+  box-shadow: 0 0 38px rgba(244, 222, 156, 0.45);
+}
+
+.btn-gold:disabled {
+  opacity: 0.5;
+}
+
+.btn-ghost {
+  border: 1px solid var(--ox-gold);
+  color: var(--ox-gold-hi);
+}
+
+.btn-ghost:hover {
+  background: rgba(216, 178, 89, 0.14);
+}
+
+.meter {
+  display: flex;
+  gap: 6px;
+}
+
+.meter i {
+  display: block;
+  width: 34px;
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(216, 178, 89, 0.22);
+}
+
+.meter i.on {
+  background: linear-gradient(90deg, var(--ox-gold-lo), var(--ox-gold-hi));
+}
+
+.field {
+  margin-top: 4px;
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid rgba(216, 178, 89, 0.4);
+  background: rgba(0, 0, 0, 0.6);
+  padding: 12px 16px;
+  color: var(--ox-ink);
+  outline: none;
+}
+
+.field:focus {
+  border-color: var(--ox-gold-hi);
+  box-shadow: 0 0 0 3px rgba(216, 178, 89, 0.15);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
 }

@@ -1,25 +1,32 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import Header from "@/app/components/Header";
+import Footer from "@/app/components/Footer";
+import Veins from "@/app/components/Veins";
 
 export const metadata: Metadata = {
   title: "Ox Capital Trading Group",
-  description: "Automated trading, lessons and copy trading from Ox Capital.",
+  description: "Automated trading, members-only lessons and copy trading from Ox Capital Trading Group.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className="veins min-h-screen">
-        <Header />
-        {children}
-        <footer className="mt-20 border-t border-[#d8b259]/20 px-6 py-8 text-center text-xs leading-5 text-[#b9a778]">
-          <p>
-            Trading carries a high level of risk and you can lose some or all of your money. Past performance is not a guide to future results.{" "}
-            <a href="/risk-warning" className="text-[#f4de9c] underline-offset-4 hover:underline">Read the full risk warning</a>.
-          </p>
-          <p className="mt-2">&copy; Ox Capital Trading Group</p>
-        </footer>
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Jost:wght@400;500&display=swap"
+          rel="stylesheet"
+        />
+      </head>
+      <body className="min-h-screen">
+        <Veins />
+        <div className="relative z-10 flex min-h-screen flex-col">
+          <Header />
+          <div className="flex-1">{children}</div>
+          <Footer />
+        </div>
       </body>
     </html>
   );

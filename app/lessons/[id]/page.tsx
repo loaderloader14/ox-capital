@@ -41,9 +41,10 @@ function One({ id }: { id: string }) {
   const embed = lesson.video_url ? embedUrl(lesson.video_url) : null;
 
   return (
-    <main className="mx-auto max-w-3xl px-5 py-12">
+    <main className="mx-auto max-w-3xl px-5 py-14">
       <Link href="/lessons" className="text-sm text-[#b9a778] hover:text-[#f4de9c]">&larr; All lessons</Link>
-      <h1 className="font-display mt-4 text-4xl font-semibold text-[#f4de9c]">{lesson.title}</h1>
+      <h1 className="font-display gold-text mt-4 text-4xl font-semibold">{lesson.title}</h1>
+      <div className="rule mt-6 !mx-0" aria-hidden="true" />
       {embed && (
         <div className="mt-6 aspect-video overflow-hidden rounded-xl border border-[#d8b259]/30">
           <iframe src={embed} className="h-full w-full" allow="fullscreen; picture-in-picture" allowFullScreen title={lesson.title} />

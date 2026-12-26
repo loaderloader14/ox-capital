@@ -1,7 +1,9 @@
 export default function RiskWarning() {
   return (
     <main className="mx-auto max-w-3xl px-5 py-14">
-      <h1 className="font-display text-4xl font-semibold text-[#f4de9c]">Risk warning</h1>
+      <div className="eyebrow">Important</div>
+      <h1 className="font-display gold-text mt-2 text-4xl font-semibold">Risk warning</h1>
+      <div className="rule mt-6 !mx-0" aria-hidden="true" />
       <div className="mt-6 space-y-4 text-base leading-8">
         <p>Trading foreign exchange, gold and other leveraged products carries a high level of risk and may not be suitable for everyone. You can lose some or all of the money you put in.</p>
         <p>Past performance is not a reliable guide to future results. Nothing on this website is a promise or a guarantee of profit.</p>

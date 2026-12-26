@@ -42,34 +42,33 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
     setBusy(false);
   }
 
-  const input = "mt-1 w-full rounded-lg border border-[#d8b259]/40 bg-black/60 px-4 py-3 text-[#ebdcb4] outline-none focus:border-[#f4de9c]";
-
   return (
-    <main className="mx-auto max-w-md px-5 py-16">
-      <div className="rounded-2xl border border-[#d8b259]/30 bg-black/60 p-8">
-        <h1 className="font-display text-3xl font-semibold text-[#f4de9c]">{mode === "login" ? "Log in" : "Create your account"}</h1>
+    <main className="mx-auto max-w-md px-5 py-14">
+      <div className="mb-6 flex justify-center">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/emblem.png" alt="Ox Capital" width={132} height={110} className="h-28 w-auto drop-shadow-[0_0_24px_rgba(216,178,89,.3)]" />
+      </div>
+      <div className="card p-8">
+        <h1 className="font-display gold-text text-center text-3xl font-semibold">{mode === "login" ? "Welcome back" : "Create your account"}</h1>
+        <p className="mt-2 text-center text-sm text-[#b9a778]">{mode === "login" ? "Log in to your members' area." : "Join to unlock the lessons."}</p>
         <form onSubmit={submit} className="mt-6 space-y-4">
           <label className="block text-sm">
             Email
-            <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={input} />
+            <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className="field" />
           </label>
           <label className="block text-sm">
             Password
-            <input type="password" required autoComplete={mode === "login" ? "current-password" : "new-password"} value={password} onChange={(e) => setPassword(e.target.value)} className={input} />
+            <input type="password" required autoComplete={mode === "login" ? "current-password" : "new-password"} value={password} onChange={(e) => setPassword(e.target.value)} className="field" />
           </label>
           {mode === "signup" && (
             <label className="block text-sm">
               Confirm password
-              <input type="password" required autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} className={input} />
+              <input type="password" required autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} className="field" />
             </label>
           )}
           {error && <p className="text-sm text-red-400">{error}</p>}
           {notice && <p className="text-sm text-emerald-300">{notice}</p>}
-          <button
-            type="submit"
-            disabled={busy}
-            className="w-full rounded-full bg-gradient-to-b from-[#f4de9c] to-[#d8b259] px-6 py-3 text-sm font-semibold uppercase tracking-[.14em] text-black disabled:opacity-50"
-          >
+          <button type="submit" disabled={busy} className="btn btn-gold w-full">
             {busy ? "Please wait..." : mode === "login" ? "Log in" : "Create account"}
           </button>
         </form>

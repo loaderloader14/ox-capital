@@ -66,25 +66,25 @@ function Manager({ userId }: { userId: string }) {
     load();
   }
 
-  const input = "mt-1 w-full rounded-lg border border-[#d8b259]/40 bg-black/60 px-4 py-3 text-[#ebdcb4] outline-none focus:border-[#f4de9c]";
+  const input = "field";
 
   return (
     <main className="mx-auto max-w-4xl px-5 py-12">
       <Link href="/dashboard" className="text-sm text-[#b9a778] hover:text-[#f4de9c]">&larr; Dashboard</Link>
-      <h1 className="font-display mt-3 text-3xl font-semibold text-[#f4de9c]">Admin: lessons</h1>
+      <h1 className="font-display gold-text mt-3 text-4xl font-semibold">Admin: lessons</h1>
 
-      <form onSubmit={add} className="mt-6 space-y-4 rounded-2xl border border-[#d8b259]/30 bg-black/60 p-6">
+      <form onSubmit={add} className="card mt-6 space-y-4 p-6">
         <h2 className="font-display text-xl font-semibold text-[#f4de9c]">Add a lesson</h2>
         <label className="block text-sm">Title<input value={title} onChange={(e) => setTitle(e.target.value)} required className={input} /></label>
         <label className="block text-sm">Short summary (shown in the list)<input value={summary} onChange={(e) => setSummary(e.target.value)} className={input} /></label>
         <label className="block text-sm">Video link (YouTube or Vimeo, optional)<input value={video} onChange={(e) => setVideo(e.target.value)} className={input} /></label>
         <label className="block text-sm">Lesson text<textarea value={content} onChange={(e) => setContent(e.target.value)} rows={8} className={input} /></label>
         <div className="flex flex-wrap items-end gap-6">
-          <label className="block text-sm">Order number<input type="number" value={position} onChange={(e) => setPosition(e.target.value)} className={input + " w-28"} /></label>
+          <label className="block text-sm">Order number<input type="number" value={position} onChange={(e) => setPosition(e.target.value)} className="field !w-28" /></label>
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={publish} onChange={(e) => setPublish(e.target.checked)} /> Publish now</label>
         </div>
         {msg && <p className="text-sm text-emerald-300">{msg}</p>}
-        <button type="submit" disabled={busy} className="rounded-full bg-gradient-to-b from-[#f4de9c] to-[#d8b259] px-7 py-3 text-sm font-semibold uppercase tracking-[.14em] text-black disabled:opacity-50">
+        <button type="submit" disabled={busy} className="btn btn-gold">
           {busy ? "Saving..." : "Save lesson"}
         </button>
       </form>
