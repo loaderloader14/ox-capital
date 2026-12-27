@@ -160,7 +160,7 @@ function Area({ partner, userId }: { partner: Partner | null; userId: string }) 
                         {i.description && <p className="mt-2 text-sm leading-6">{i.description}</p>}
                         <div className="mt-auto pt-4">
                           {i.url ? (
-                            <a href={i.url} target="_blank" rel="noopener noreferrer" className="btn btn-gold !min-h-[44px]">{sec.action}</a>
+                            <a href={i.url} {...(/^\/(?!.*\.[a-z0-9]{2,5}($|\?))/i.test(i.url) ? {} : { target: "_blank", rel: "noopener noreferrer" })} className="btn btn-gold !min-h-[44px]">{sec.action}</a>
                           ) : (
                             <span className="text-xs uppercase tracking-[.2em] text-[#b9a778]">Coming soon</span>
                           )}
