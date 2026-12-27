@@ -28,6 +28,9 @@ html, body {
   background-clip: text;
   -webkit-text-fill-color: transparent;
   color: var(--ox-gold-hi);
+  /* room under the letters so g, y, p and j are not cut off */
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
 }
 
 .vignette {
