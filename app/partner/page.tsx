@@ -127,7 +127,7 @@ function Area({ partner, userId }: { partner: Partner | null; userId: string }) 
           {tab === "overview" && <Overview partner={partner} />}
           {tab === "social" && <SocialGrowth userId={userId} />}
           {tab === "signals" && <GroupSignals userId={userId} />}
-          {tab === "broker" && <BrokerLink partner={partner} />}
+          {tab === "broker" && <BrokerLink partner={partner} userId={userId} />}
           {sec && (
             <section>
               <h2 className="font-display text-3xl font-semibold text-[#f4de9c]">{sec.title}</h2>

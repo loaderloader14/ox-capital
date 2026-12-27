@@ -16,6 +16,7 @@ const TILES: Tile[] = [
   { href: "/admin/lessons", title: "Lessons", text: "Add or change lessons", table: "lessons" },
   { href: "/admin/vault-content", title: "Vault content", text: "Add things to the Ox Vault", table: "vault_items" },
   { href: "/admin/partner-content", title: "Partner content", text: "Add things for partners", table: "partner_items" },
+  { href: "/admin/broker", title: "Broker stats", text: "Each partner\u2019s broker link and monthly numbers", table: "partner_broker_stats" },
   { href: "/admin/settings", title: "Links and events", text: "Change links, calls and events", table: "site_settings" },
 ];
 
