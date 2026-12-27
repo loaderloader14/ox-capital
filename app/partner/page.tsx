@@ -18,7 +18,7 @@ const SECTIONS = [
   { key: "recording", title: "Recorded calls", blurb: "Replays of partner calls and training.", action: "Watch" },
 ];
 
-const MENU = [{ key: "overview", title: "Overview" }, { key: "social", title: "Social growth" }, { key: "broker", title: "Introducing Broker" }, ...SECTIONS.map((s) => ({ key: s.key, title: s.title }))];
+const MENU = [{ key: "overview", title: "Overview" }, { key: "social", title: "Social growth" }, { key: "broker", title: "Introducing Broker" }, { key: "dual", title: "Dual Posting" }, ...SECTIONS.map((s) => ({ key: s.key, title: s.title }))];
 
 const STATUS: Record<string, { label: string; cls: string }> = {
   not_started: { label: "Not started yet", cls: "border-[#d8b259]/40 text-[#b9a778]" },
@@ -128,6 +128,17 @@ function Area({ partner, userId }: { partner: Partner | null; userId: string }) 
           {tab === "social" && <SocialGrowth userId={userId} />}
           {tab === "signals" && <GroupSignals userId={userId} />}
           {tab === "broker" && <BrokerLink partner={partner} userId={userId} />}
+          {tab === "dual" && (
+            <section>
+              <h2 className="font-display text-3xl font-semibold text-[#f4de9c]">Dual Posting</h2>
+              <p className="mt-1 text-sm text-[#b9a778]">Post once and share to Instagram and TikTok together.</p>
+              <div className="rule mt-4 !mx-0" aria-hidden="true" />
+              <div className="card mt-6 p-6">
+                <span className="inline-block rounded-full border border-[#d8b259]/40 px-3 py-1 text-xs uppercase tracking-[.16em] text-[#b9a778]">Coming soon</span>
+                <p className="mt-4 text-sm leading-6">Soon you will be able to upload one video here, write one caption, and send it to Instagram and TikTok at the same time.</p>
+              </div>
+            </section>
+          )}
           {sec && (
             <section>
               <h2 className="font-display text-3xl font-semibold text-[#f4de9c]">{sec.title}</h2>
