@@ -24,11 +24,12 @@ function Manager({ userId }: { userId: string }) {
   useEffect(() => {
     if (!isAdmin) return;
     supabase.from("vault_partners").select("user_id,business_name,email,status").order("business_name", { ascending: true }).then(({ data }) => {
-      const list = ((data as P[]) || []).filter((p) => p.status === "approved");
+      const rest = ((data as P[]) || []).filter((p) => p.user_id !== userId);
+      const list: P[] = [{ user_id: userId, business_name: "Me (my own account)", email: null, status: "admin" }, ...rest];
       setPartners(list);
-      if (list.length) setSel((cur) => cur || list[0].user_id);
+      setSel((cur) => cur || list[0].user_id);
     });
-  }, [isAdmin]);
+  }, [isAdmin, userId]);
 
   const loadPartner = useCallback(async (id: string) => {
     if (!id) return;
@@ -90,8 +91,7 @@ function Manager({ userId }: { userId: string }) {
 
       <label className="mt-6 block text-sm">Partner
         <select value={sel} onChange={(e) => setSel(e.target.value)} className="field mt-1">
-          {partners.length === 0 && <option value="">No approved partners yet</option>}
-          {partners.map((p) => <option key={p.user_id} value={p.user_id}>{p.business_name || p.email || p.user_id}</option>)}
+                    {partners.map((p) => <option key={p.user_id} value={p.user_id}>{(p.business_name || p.email || p.user_id) + (p.status === "pending" ? " (pending)" : p.status === "revoked" ? " (revoked)" : "")}</option>)}
         </select>
       </label>
 
