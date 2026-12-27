@@ -9,6 +9,7 @@ import { useIsAdmin } from "@/app/lib/useSession";
 const KEYS = [
   { key: "welcome_video_url", label: "Welcome video on the homepage (YouTube or Vimeo link)" },
   { key: "signals_telegram_link", label: "Private signals Telegram channel invite link" },
+  { key: "introducing_broker_url", label: "Introducing Broker link for partners (the broker sign-up link)" },
   { key: "zoom_link", label: "Google Meet link for the Wednesday and Friday calls" },
   { key: "contact_telegram_link", label: "Telegram link for the Contact page (shown publicly)" },
   { key: "vault_telegram_link", label: "Telegram link for Ox Vault enquiries (shown publicly)" },

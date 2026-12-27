@@ -5,6 +5,7 @@ import Link from "next/link";
 import PartnerGate from "@/app/components/PartnerGate";
 import SocialGrowth from "@/app/components/SocialGrowth";
 import GroupSignals from "@/app/components/GroupSignals";
+import BrokerLink from "@/app/components/BrokerLink";
 import { supabase } from "@/app/lib/supabase";
 import type { Partner } from "@/app/lib/usePartnerAccess";
 
@@ -17,7 +18,7 @@ const SECTIONS = [
   { key: "recording", title: "Recorded calls", blurb: "Replays of partner calls and training.", action: "Watch" },
 ];
 
-const MENU = [{ key: "overview", title: "Overview" }, { key: "social", title: "Social growth" }, ...SECTIONS.map((s) => ({ key: s.key, title: s.title }))];
+const MENU = [{ key: "overview", title: "Overview" }, { key: "social", title: "Social growth" }, { key: "broker", title: "Introducing Broker" }, ...SECTIONS.map((s) => ({ key: s.key, title: s.title }))];
 
 const STATUS: Record<string, { label: string; cls: string }> = {
   not_started: { label: "Not started yet", cls: "border-[#d8b259]/40 text-[#b9a778]" },
@@ -126,6 +127,7 @@ function Area({ partner, userId }: { partner: Partner | null; userId: string }) 
           {tab === "overview" && <Overview partner={partner} />}
           {tab === "social" && <SocialGrowth userId={userId} />}
           {tab === "signals" && <GroupSignals userId={userId} />}
+          {tab === "broker" && <BrokerLink partner={partner} />}
           {sec && (
             <section>
               <h2 className="font-display text-3xl font-semibold text-[#f4de9c]">{sec.title}</h2>
