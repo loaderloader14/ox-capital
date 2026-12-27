@@ -36,7 +36,7 @@ export default function NextCalls({ zoomLink }: { zoomLink: string }) {
   if (now === null) return <p className="mt-3 text-sm text-[#b9a778]">Loading...</p>;
   const calls = nextCalls(now - 90 * 60000, 3).filter((c) => c > now - 90 * 60000).slice(0, 2);
   const first = calls[0];
-  const fmt = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZoneName: "short" });
+  const fmt = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", weekday: "long", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZoneName: "short" });
   const live = first !== undefined && first <= now;
   const p = first ? parts(first - now) : null;
 

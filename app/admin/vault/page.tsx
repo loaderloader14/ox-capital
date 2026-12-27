@@ -56,7 +56,7 @@ function Manager({ userId }: { userId: string }) {
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <div className="font-display text-xl font-semibold text-[#f4de9c]">{r.name}{r.group_name ? " \u2014 " + r.group_name : ""}</div>
-                <div className="text-xs text-[#b9a778]">{new Date(r.created_at).toLocaleString("en-GB")} &middot; {r.status}</div>
+                <div className="text-xs text-[#b9a778]">{new Date(r.created_at).toLocaleString("en-GB", { timeZone: "Europe/London" })} &middot; {r.status}</div>
               </div>
               <div className="flex gap-2 text-sm">
                 {["new", "contacted", "accepted", "declined"].map((s) => (

@@ -752,7 +752,7 @@ export default function SocialGrowth({ userId }: { userId: string }) {
                 <p className={acct.status === "error" ? "text-red-400" : "text-[#b9a778]"}>
                   {isAuto
                     ? acct.status === "connected"
-                      ? "Updating automatically" + (acct.last_synced_at ? ", last checked " + new Date(acct.last_synced_at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }) : "")
+                      ? "Updating automatically" + (acct.last_synced_at ? ", last checked " + new Date(acct.last_synced_at).toLocaleString("en-GB", { timeZone: "Europe/London", dateStyle: "medium", timeStyle: "short" }) : "")
                       : acct.status === "error"
                       ? acct.status_message || "Could not read this account right now."
                       : "Waiting for the first update. This can take a few minutes."

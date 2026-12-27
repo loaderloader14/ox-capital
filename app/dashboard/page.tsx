@@ -83,7 +83,7 @@ function Cards({ userId, email }: { userId: string; email: string }) {
               {events.map((e) => (
                 <li key={e.id}>
                   <div className="font-semibold text-[#f4de9c]">{e.title}</div>
-                  <div className="text-[#b9a778]">{new Date(e.starts_at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}{e.location ? " \u00b7 " + e.location : ""}</div>
+                  <div className="text-[#b9a778]">{new Date(e.starts_at).toLocaleString("en-GB", { timeZone: "Europe/London", dateStyle: "medium", timeStyle: "short" })}{e.location ? " \u00b7 " + e.location : ""}</div>
                 </li>
               ))}
             </ul>

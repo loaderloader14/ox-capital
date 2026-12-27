@@ -450,7 +450,7 @@ export default function ProgressionPanel({ userId }: { userId: string }) {
 
   const statusText = (c: Conn) =>
     c.status === "connected"
-      ? "Connected" + (c.last_synced_at ? ", updated " + new Date(c.last_synced_at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }) : "")
+      ? "Connected" + (c.last_synced_at ? ", updated " + new Date(c.last_synced_at).toLocaleString("en-GB", { timeZone: "Europe/London", dateStyle: "medium", timeStyle: "short" }) : "")
       : c.status === "error"
       ? c.status_message || "Could not connect. Check your details."
       : c.status === "syncing"

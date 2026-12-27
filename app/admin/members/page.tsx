@@ -50,7 +50,7 @@ function Manager({ userId }: { userId: string }) {
           <div key={r.user_id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#d8b259]/25 bg-black/50 px-5 py-4">
             <div>
               <div className="font-semibold text-[#f4de9c]">{r.email || r.user_id}</div>
-              <div className="text-xs text-[#b9a778]">{new Date(r.created_at).toLocaleString("en-GB")} &middot; {r.status}</div>
+              <div className="text-xs text-[#b9a778]">{new Date(r.created_at).toLocaleString("en-GB", { timeZone: "Europe/London" })} &middot; {r.status}</div>
             </div>
             <div className="flex flex-wrap gap-2 text-sm">
               {r.status !== "approved" && (

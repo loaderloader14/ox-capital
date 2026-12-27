@@ -113,7 +113,7 @@ function Manager({ userId }: { userId: string }) {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <div className="font-semibold text-[#f4de9c]">{r.business_name || "(no name)"}</div>
-                <div className="text-xs text-[#b9a778]">{r.email || r.user_id} &middot; {new Date(r.created_at).toLocaleString("en-GB")} &middot; {r.status}</div>
+                <div className="text-xs text-[#b9a778]">{r.email || r.user_id} &middot; {new Date(r.created_at).toLocaleString("en-GB", { timeZone: "Europe/London" })} &middot; {r.status}</div>
               </div>
               <div className="flex flex-wrap gap-2 text-sm">
                 {r.status !== "approved" && (

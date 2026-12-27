@@ -186,7 +186,7 @@ export default function GroupSignals({ userId }: { userId: string }) {
                 <li key={s.message_id} className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
                   <span>
                     <span className="font-semibold text-[#f4de9c]">{(s.side || "").toUpperCase()} {s.symbol || ""}</span>
-                    <span className="ml-3 text-[#b9a778]">{new Date(s.happened_at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span>
+                    <span className="ml-3 text-[#b9a778]">{new Date(s.happened_at).toLocaleString("en-GB", { timeZone: "Europe/London", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span>
                   </span>
                   <span className="flex flex-wrap gap-1.5">
                     {tags.length === 0 && <span className="rounded-full border border-[#d8b259]/30 px-2.5 py-0.5 text-xs text-[#b9a778]">Open</span>}

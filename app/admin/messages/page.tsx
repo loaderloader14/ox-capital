@@ -45,7 +45,7 @@ function Manager({ userId }: { userId: string }) {
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <div className="font-display text-xl font-semibold text-[#f4de9c]">{r.subject || "(no subject)"}</div>
-                <div className="text-xs text-[#b9a778]">{r.name} &middot; <a className="underline" href={"mailto:" + r.email}>{r.email}</a> &middot; {new Date(r.created_at).toLocaleString("en-GB")} &middot; {r.status}</div>
+                <div className="text-xs text-[#b9a778]">{r.name} &middot; <a className="underline" href={"mailto:" + r.email}>{r.email}</a> &middot; {new Date(r.created_at).toLocaleString("en-GB", { timeZone: "Europe/London" })} &middot; {r.status}</div>
               </div>
               <div className="flex gap-2 text-sm">
                 {["new", "replied"].map((s) => (

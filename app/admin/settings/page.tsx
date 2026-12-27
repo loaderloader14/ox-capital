@@ -99,7 +99,7 @@ function Manager({ userId }: { userId: string }) {
           <div key={r.id} className="flex items-center justify-between gap-3 rounded-xl border border-[#d8b259]/25 bg-black/50 px-5 py-4">
             <div>
               <div className="font-semibold text-[#f4de9c]">{r.title}</div>
-              <div className="text-xs text-[#b9a778]">{new Date(r.starts_at).toLocaleString("en-GB")}{r.location ? " \u00b7 " + r.location : ""}</div>
+              <div className="text-xs text-[#b9a778]">{new Date(r.starts_at).toLocaleString("en-GB", { timeZone: "Europe/London" })}{r.location ? " \u00b7 " + r.location : ""}</div>
             </div>
             <button type="button" onClick={() => removeEvent(r)} className="rounded-full border border-red-400/50 px-4 py-1.5 text-sm text-red-300 hover:bg-red-500/10">Delete</button>
           </div>
