@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import PartnerGate from "@/app/components/PartnerGate";
 import SocialGrowth from "@/app/components/SocialGrowth";
+import GroupSignals from "@/app/components/GroupSignals";
 import { supabase } from "@/app/lib/supabase";
 import type { Partner } from "@/app/lib/usePartnerAccess";
 
@@ -92,7 +93,7 @@ function Area({ partner, userId }: { partner: Partner | null; userId: string }) 
       });
   }, []);
 
-  const sec = SECTIONS.find((s) => s.key === tab);
+  const sec = tab === "signals" ? undefined : SECTIONS.find((s) => s.key === tab);
   const list = (items || []).filter((i) => i.category === tab);
 
   return (
@@ -124,6 +125,7 @@ function Area({ partner, userId }: { partner: Partner | null; userId: string }) 
         <div className="min-w-0">
           {tab === "overview" && <Overview partner={partner} />}
           {tab === "social" && <SocialGrowth userId={userId} />}
+          {tab === "signals" && <GroupSignals userId={userId} />}
           {sec && (
             <section>
               <h2 className="font-display text-3xl font-semibold text-[#f4de9c]">{sec.title}</h2>
