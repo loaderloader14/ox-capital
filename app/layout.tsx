@@ -3,6 +3,7 @@ import "./globals.css";
 import Header from "@/app/components/Header";
 import Footer from "@/app/components/Footer";
 import Veins from "@/app/components/Veins";
+import PageTracker from "@/app/components/PageTracker";
 
 export const metadata: Metadata = {
   title: "Ox Capital Trading Group",
@@ -22,6 +23,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="min-h-screen">
         <Veins />
+        <PageTracker />
         <div className="relative z-10 flex min-h-screen flex-col">
           <Header />
           <div className="flex-1">{children}</div>
