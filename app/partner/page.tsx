@@ -24,9 +24,10 @@ const STATUS: Record<string, { label: string; cls: string }> = {
   live: { label: "Live", cls: "border-emerald-400/60 text-emerald-300" },
 };
 
-function Badge({ status }: { status: string }) {
+function Badge({ status, notStartedLabel }: { status: string; notStartedLabel?: string }) {
   const s = STATUS[status] || STATUS.not_started;
-  return <span className={"inline-block rounded-full border px-3 py-1 text-xs uppercase tracking-[.16em] " + s.cls}>{s.label}</span>;
+  const label = status === "not_started" && notStartedLabel ? notStartedLabel : s.label;
+  return <span className={"inline-block rounded-full border px-3 py-1 text-xs uppercase tracking-[.16em] " + s.cls}>{label}</span>;
 }
 
 function Overview({ partner }: { partner: Partner | null }) {
@@ -41,7 +42,7 @@ function Overview({ partner }: { partner: Partner | null }) {
       <div className="mt-8 grid gap-5 md:grid-cols-2">
         <div className="card p-6">
           <h2 className="font-display text-2xl font-semibold text-[#f4de9c]">Your website</h2>
-          <div className="mt-3"><Badge status={partner?.website_status || "not_started"} /></div>
+          <div className="mt-3"><Badge status={partner?.website_status || "not_started"} notStartedLabel="Locked until 50 clients are under you" /></div>
           <p className="mt-3 text-sm leading-6">A professional site for your community, built on the same design as ours.</p>
           {partner?.website_url && <a href={partner.website_url} target="_blank" rel="noopener noreferrer" className="btn btn-gold mt-4 !min-h-[44px]">Open your website</a>}
         </div>
