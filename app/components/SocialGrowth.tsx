@@ -252,15 +252,93 @@ function MonthTable({ stats }: { stats: Stat[] }) {
   );
 }
 
-function FollowersChart({ stats, unit }: { stats: Stat[]; unit: string }) {
-  const [range, setRange] = useState<"30" | "90" | "all">("all");
+type Metric = "followers" | "views" | "posts" | "comments" | "likes";
+type Range = "7" | "30" | "90" | "all";
+type Pt = { key: string; label: string; v: number };
+
+const METRICS: { key: Metric; label: string }[] = [
+  { key: "followers", label: "Followers" },
+  { key: "views", label: "Views" },
+  { key: "posts", label: "Posts" },
+  { key: "comments", label: "Comments" },
+  { key: "likes", label: "Likes" },
+];
+
+const dayLabel = (d: string) => new Date(d + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+
+// Add several accounts together, day by day. An account counts from its first number, so adding one does not make a jump.
+function sumSeries(series: { day: string; v: number }[][]): { day: string; v: number }[] {
+  const list = series.filter((x) => x.length > 0);
+  if (list.length === 0) return [];
+  const days = Array.from(new Set(list.flatMap((x) => x.map((r) => r.day)))).sort();
+  const idx = list.map(() => -1);
+  return days.map((day) => {
+    let total = 0;
+    list.forEach((x, i) => {
+      while (idx[i] + 1 < x.length && x[idx[i] + 1].day <= day) idx[i]++;
+      total += (idx[i] >= 0 ? x[idx[i]] : x[0]).v;
+    });
+    return { day, v: total };
+  });
+}
+
+function AudienceChart({ accts, perAcct, videos, showPlatforms }: { accts: Acct[]; perAcct: Map<string, Stat[]>; videos: Video[]; showPlatforms: boolean }) {
+  const [metric, setMetric] = useState<Metric>("followers");
+  const [range, setRange] = useState<Range>("30");
+  const [platform, setPlatform] = useState<string>("all");
   const [hover, setHover] = useState<number | null>(null);
 
-  const pts = useMemo(() => {
-    if (range === "all") return stats;
-    const key = daysAgoKey(Number(range));
-    return stats.filter((s) => s.day >= key);
-  }, [stats, range]);
+  const platformsHere = PLATFORMS.filter((p) => accts.some((a) => a.platform === p.key));
+  const chosen = platform === "all" ? accts : accts.filter((a) => a.platform === platform);
+  const ids = new Set(chosen.map((a) => a.id));
+  const isLine = metric === "followers" || metric === "views";
+
+  const pts = useMemo<Pt[]>(() => {
+    const startKey = range === "all" ? "0000-00-00" : daysAgoKey(Number(range));
+    if (isLine) {
+      const series = chosen.map((a) =>
+        (perAcct.get(a.id) || [])
+          .filter((s) => (metric === "followers" ? true : s.views !== null && s.views !== undefined))
+          .map((s) => ({ day: s.day, v: metric === "followers" ? s.followers : Number(s.views) })),
+      );
+      return sumSeries(series)
+        .filter((r) => r.day >= startKey)
+        .map((r) => ({ key: r.day, label: dayLabel(r.day), v: r.v }));
+    }
+    // posts, comments, likes: counted on the day each post was published
+    const vids = videos.filter((v) => ids.has(v.account_id));
+    const dayOf = (v: Video) => String(v.published_at).slice(0, 10);
+    const first = range === "all" ? (vids.length ? vids.map(dayOf).sort()[0] : todayKey()) : startKey;
+    const first0 = new Date(first + "T00:00:00");
+    const span = Math.round((new Date(todayKey() + "T00:00:00").getTime() - first0.getTime()) / 86400000);
+    const monthly = span > 120;
+    const keyOf = (d: string) => (monthly ? d.slice(0, 7) : d);
+    const map = new Map<string, number>();
+    const order: string[] = [];
+    const cur = new Date(first0);
+    const end = new Date(todayKey() + "T00:00:00");
+    while (cur <= end) {
+      const k = keyOf(cur.toISOString().slice(0, 10));
+      if (!map.has(k)) {
+        map.set(k, 0);
+        order.push(k);
+      }
+      cur.setDate(cur.getDate() + 1);
+    }
+    vids.forEach((v) => {
+      const d = dayOf(v);
+      if (d < first) return;
+      const k = keyOf(d);
+      if (!map.has(k)) return;
+      map.set(k, (map.get(k) || 0) + (metric === "posts" ? 1 : metric === "comments" ? v.comments : v.likes));
+    });
+    return order.map((k) => ({
+      key: k,
+      label: monthly ? new Date(k + "-01T00:00:00").toLocaleDateString("en-GB", { month: "short", year: "numeric" }) : dayLabel(k),
+      v: map.get(k) || 0,
+    }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [metric, range, platform, accts, perAcct, videos]);
 
   const W = 860;
   const H = 280;
@@ -268,29 +346,69 @@ function FollowersChart({ stats, unit }: { stats: Stat[]; unit: string }) {
   const R = 16;
   const T = 16;
   const B = 34;
+  const mLabel = METRICS.find((m) => m.key === metric)!.label;
 
-  if (pts.length < 2) {
-    return <p className="mt-6 rounded-xl border border-[#d8b259]/25 p-6 text-sm text-[#b9a778]">The growth chart appears once there are at least two days of numbers.</p>;
+  const pill = (on: boolean) => "rounded-full border px-3 py-1 " + (on ? "border-[#f4de9c] bg-[#d8b259]/20 text-[#f4de9c]" : "border-[#d8b259]/40 text-[#ebdcb4]");
+
+  const controls = (
+    <div className="mt-4 space-y-3 text-xs">
+      <div className="flex flex-wrap gap-2">
+        {METRICS.map((m) => (
+          <button key={m.key} type="button" onClick={() => { setMetric(m.key); setHover(null); }} className={pill(metric === m.key)}>{m.label}</button>
+        ))}
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-2">
+          {(["7", "30", "90", "all"] as const).map((r) => (
+            <button key={r} type="button" onClick={() => { setRange(r); setHover(null); }} className={pill(range === r)}>{r === "all" ? "All time" : r + " days"}</button>
+          ))}
+        </div>
+        {showPlatforms && platformsHere.length > 1 && (
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={() => setPlatform("all")} className={pill(platform === "all")}>All</button>
+            {platformsHere.map((p) => (
+              <button key={p.key} type="button" onClick={() => { setPlatform(p.key); setHover(null); }} className={pill(platform === p.key)}>{p.label}</button>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+
+  const total = pts.reduce((t, p) => t + p.v, 0);
+  if ((isLine && pts.length < 2) || (!isLine && total === 0)) {
+    return (
+      <div>
+        {controls}
+        <p className="mt-6 rounded-xl border border-[#d8b259]/25 p-6 text-sm text-[#b9a778]">
+          {isLine ? "This chart appears once there are at least two days of numbers. Try All time." : "No " + metric + " in this time frame. Try a longer one."}
+        </p>
+      </div>
+    );
   }
 
-  const vals = pts.map((p) => p.followers);
-  let min = Math.min(...vals);
+  const vals = pts.map((p) => p.v);
+  let min = isLine ? Math.min(...vals) : 0;
   let max = Math.max(...vals);
   if (min === max) {
     min -= 1;
     max += 1;
   }
-  const pad = (max - min) * 0.12;
-  min = Math.max(0, min - pad);
-  max += pad;
-  const t0 = new Date(pts[0].day + "T00:00:00").getTime();
-  const t1 = new Date(pts[pts.length - 1].day + "T00:00:00").getTime();
-  const x = (d: string) => L + ((new Date(d + "T00:00:00").getTime() - t0) / Math.max(1, t1 - t0)) * (W - L - R);
+  if (isLine) {
+    const pad = (max - min) * 0.12;
+    min = Math.max(0, min - pad);
+    max += pad;
+  } else {
+    max = Math.max(max, 4);
+    max += max * 0.08;
+  }
+  const n = pts.length;
+  const x = (i: number) => (isLine ? L + (n === 1 ? 0 : (i / (n - 1)) * (W - L - R)) : L + ((i + 0.5) / n) * (W - L - R));
   const y = (v: number) => T + (1 - (v - min) / (max - min)) * (H - T - B);
-  const line = pts.map((p, i) => (i ? "L" : "M") + x(p.day).toFixed(1) + " " + y(p.followers).toFixed(1)).join(" ");
-  const area = line + " L" + x(pts[pts.length - 1].day).toFixed(1) + " " + (H - B) + " L" + x(pts[0].day).toFixed(1) + " " + (H - B) + " Z";
   const ticks = [0, 1, 2, 3, 4].map((i) => min + ((max - min) * i) / 4);
-  const fmtDay = (d: string) => new Date(d + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  const line = pts.map((p, i) => (i ? "L" : "M") + x(i).toFixed(1) + " " + y(p.v).toFixed(1)).join(" ");
+  const area = line + " L" + x(n - 1).toFixed(1) + " " + (H - B) + " L" + x(0).toFixed(1) + " " + (H - B) + " Z";
+  const bw = Math.max(2, Math.min(28, ((W - L - R) / n) * 0.7));
   const hp = hover !== null ? pts[hover] : null;
 
   function onMove(e: React.MouseEvent<SVGSVGElement>) {
@@ -298,8 +416,8 @@ function FollowersChart({ stats, unit }: { stats: Stat[]; unit: string }) {
     const px = ((e.clientX - r.left) / r.width) * W;
     let best = 0;
     let bd = Infinity;
-    pts.forEach((p, i) => {
-      const d = Math.abs(x(p.day) - px);
+    pts.forEach((_, i) => {
+      const d = Math.abs(x(i) - px);
       if (d < bd) {
         bd = d;
         best = i;
@@ -309,27 +427,21 @@ function FollowersChart({ stats, unit }: { stats: Stat[]; unit: string }) {
   }
 
   return (
-    <div className="mt-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="min-h-[24px] text-sm">
-          {hp ? (
-            <>
-              <span className="text-[#b9a778]">{fmtDay(hp.day)}</span>
-              <span className="ml-3 font-semibold text-[#f4de9c]">{num(hp.followers)} {unit}</span>
-            </>
-          ) : (
-            <span className="text-[#b9a778]">Hover over the chart to see a day</span>
-          )}
-        </div>
-        <div className="flex gap-2 text-xs">
-          {(["30", "90", "all"] as const).map((r) => (
-            <button key={r} type="button" onClick={() => setRange(r)} className={"rounded-full border px-3 py-1 " + (range === r ? "border-[#f4de9c] bg-[#d8b259]/20 text-[#f4de9c]" : "border-[#d8b259]/40 text-[#ebdcb4]")}>
-              {r === "all" ? "All" : r + " days"}
-            </button>
-          ))}
-        </div>
+    <div>
+      {controls}
+      <div className="mt-4 min-h-[24px] text-sm">
+        {hp ? (
+          <>
+            <span className="text-[#b9a778]">{hp.label}</span>
+            <span className="ml-3 font-semibold text-[#f4de9c]">{num(hp.v)} {mLabel.toLowerCase()}</span>
+          </>
+        ) : (
+          <span className="text-[#b9a778]">
+            {isLine ? "Hover over the chart to see a day" : "Hover over a bar to see the day. Total in this time frame: " + num(total)}
+          </span>
+        )}
       </div>
-      <svg viewBox={"0 0 " + W + " " + H} className="mt-3 w-full" role="img" aria-label={"Growth chart. " + num(vals[vals.length - 1]) + " " + unit + " now."} onMouseMove={onMove} onMouseLeave={() => setHover(null)}>
+      <svg viewBox={"0 0 " + W + " " + H} className="mt-2 w-full" role="img" aria-label={mLabel + " chart"} onMouseMove={onMove} onMouseLeave={() => setHover(null)}>
         <defs>
           <linearGradient id="sg-fill" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor={GOLD} stopOpacity="0.35" />
@@ -342,17 +454,26 @@ function FollowersChart({ stats, unit }: { stats: Stat[]; unit: string }) {
             <text x={L - 8} y={y(v) + 4} textAnchor="end" fontSize="11" fill="#b9a778">{num(v)}</text>
           </g>
         ))}
-        <path d={area} fill="url(#sg-fill)" />
-        <path d={line} fill="none" stroke={GOLD_LIGHT} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
-        <text x={L} y={H - 10} fontSize="11" fill="#b9a778">{fmtDay(pts[0].day)}</text>
-        <text x={W - R} y={H - 10} textAnchor="end" fontSize="11" fill="#b9a778">{fmtDay(pts[pts.length - 1].day)}</text>
-        {hp && (
+        {isLine ? (
+          <>
+            <path d={area} fill="url(#sg-fill)" />
+            <path d={line} fill="none" stroke={GOLD_LIGHT} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+          </>
+        ) : (
+          pts.map((p, i) => (
+            <rect key={p.key} x={x(i) - bw / 2} y={y(p.v)} width={bw} height={Math.max(0, H - B - y(p.v))} rx="2" fill={hover === i ? GOLD_LIGHT : GOLD} fillOpacity={hover === i ? 1 : 0.75} />
+          ))
+        )}
+        <text x={L} y={H - 10} fontSize="11" fill="#b9a778">{pts[0].label}</text>
+        <text x={W - R} y={H - 10} textAnchor="end" fontSize="11" fill="#b9a778">{pts[n - 1].label}</text>
+        {hp && isLine && (
           <g>
-            <line x1={x(hp.day)} x2={x(hp.day)} y1={T} y2={H - B} stroke="#f4de9c" strokeOpacity="0.4" strokeDasharray="3 3" />
-            <circle cx={x(hp.day)} cy={y(hp.followers)} r="5" fill="#050403" stroke={GOLD_LIGHT} strokeWidth="2" />
+            <line x1={x(hover!)} x2={x(hover!)} y1={T} y2={H - B} stroke="#f4de9c" strokeOpacity="0.4" strokeDasharray="3 3" />
+            <circle cx={x(hover!)} cy={y(hp.v)} r="5" fill="#050403" stroke={GOLD_LIGHT} strokeWidth="2" />
           </g>
         )}
       </svg>
+      {!isLine && <p className="mt-2 text-xs leading-6 text-[#b9a778]">Counted on the day each post was published. Comments and likes are the current totals on those posts.</p>}
     </div>
   );
 }
@@ -488,21 +609,6 @@ export default function SocialGrowth({ userId }: { userId: string }) {
   const g7 = growth(mine, 7);
   const g30 = growth(mine, 30);
 
-  // all accounts added together, day by day (an account counts from its first number, so adding one does not make a jump)
-  const combined = useMemo<Stat[]>(() => {
-    const series = (accts || []).map((a) => perAcct.get(a.id) || []).filter((x) => x.length > 0);
-    if (series.length === 0) return [];
-    const days = Array.from(new Set(series.flatMap((x) => x.map((r) => r.day)))).sort();
-    const idx = series.map(() => -1);
-    return days.map((day) => {
-      let total = 0;
-      series.forEach((x, i) => {
-        while (idx[i] + 1 < x.length && x[idx[i] + 1].day <= day) idx[i]++;
-        total += (idx[i] >= 0 ? x[idx[i]] : x[0]).followers;
-      });
-      return { account_id: "all", day, followers: total, views: null, source: "auto" };
-    });
-  }, [accts, perAcct]);
 
   const byPlatform = useMemo(() => {
     return PLATFORMS.map((p) => {
@@ -615,7 +721,7 @@ export default function SocialGrowth({ userId }: { userId: string }) {
           {accts.length > 0 && (
             <section className="card mt-6 p-5 md:p-7" aria-labelledby="sg-all">
               <h2 id="sg-all" className="font-display text-2xl font-semibold text-[#f4de9c]">Audience growth, all platforms</h2>
-              <FollowersChart stats={combined} unit="followers" />
+              <AudienceChart accts={accts} perAcct={perAcct} videos={videos} showPlatforms />
               <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
                 {byPlatform.map((x) => (
                   <div key={x.p.key} className={tile}>
@@ -676,7 +782,7 @@ export default function SocialGrowth({ userId }: { userId: string }) {
 
               <section className="card mt-6 p-5 md:p-7" aria-labelledby="sg-h">
                 <h2 id="sg-h" className="font-display text-2xl font-semibold text-[#f4de9c]">{info.label} growth</h2>
-                <FollowersChart stats={mine} unit={info.unit} />
+                <AudienceChart accts={acct ? [acct] : []} perAcct={perAcct} videos={videos} showPlatforms={false} />
               </section>
 
               <section className="card mt-6 p-5 md:p-7" aria-labelledby="sg-m">
