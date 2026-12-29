@@ -13,6 +13,32 @@ function nextUrl(): string {
   return "/dashboard";
 }
 
+const MAX_TRIES = 5;
+const WINDOW_MS = 60 * 60 * 1000;
+
+function failKey(email: string) {
+  return "ox_login_fails_" + email.trim().toLowerCase();
+}
+
+function readFails(email: string): number {
+  try {
+    const raw = window.localStorage.getItem(failKey(email));
+    if (!raw) return 0;
+    const v = JSON.parse(raw) as { n: number; t: number };
+    if (Date.now() - v.t > WINDOW_MS) return 0;
+    return v.n || 0;
+  } catch {
+    return 0;
+  }
+}
+
+function writeFails(email: string, n: number) {
+  try {
+    if (n <= 0) window.localStorage.removeItem(failKey(email));
+    else window.localStorage.setItem(failKey(email), JSON.stringify({ n, t: Date.now() }));
+  } catch {}
+}
+
 export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const [qs, setQs] = useState("");
   useEffect(() => {
@@ -39,7 +65,24 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
     try {
       if (mode === "login") {
         const { error: err } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-        if (err) throw err;
+        if (err) {
+          if (/invalid login credentials/i.test(err.message)) {
+            const n = readFails(email) + 1;
+            if (n >= MAX_TRIES) {
+              writeFails(email, 0);
+              await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: window.location.origin + "/reset-password" });
+              setPassword("");
+              setNotice("Too many wrong attempts. We have emailed a link to " + email.trim() + " so you can choose a new password. Check your inbox and your spam folder.");
+              setBusy(false);
+              return;
+            }
+            writeFails(email, n);
+            const left = MAX_TRIES - n;
+            throw new Error("Wrong email or password." + (n >= 3 ? " " + left + (left === 1 ? " try" : " tries") + " left before we email you a link to reset your password." : ""));
+          }
+          throw err;
+        }
+        writeFails(email, 0);
         window.location.href = nextUrl();
       } else {
         const { data, error: err } = await supabase.auth.signUp({ email: email.trim(), password });
@@ -79,6 +122,11 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
               Confirm password
               <input type="password" required autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} className="field" />
             </label>
+          )}
+          {mode === "login" && (
+            <p className="-mt-2 text-right text-sm">
+              <Link href={"/forgot-password" + (email ? "?email=" + encodeURIComponent(email.trim()) : "")} className="text-[#f4de9c] underline-offset-4 hover:underline">Forgot password?</Link>
+            </p>
           )}
           {error && <p className="text-sm text-red-400">{error}</p>}
           {notice && <p className="text-sm text-emerald-300">{notice}</p>}
