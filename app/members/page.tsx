@@ -88,7 +88,10 @@ function Vault({ userId }: { userId: string }) {
                   <div className="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
                     {list.map((i) => (
                       <div key={i.id} className="card flex flex-col overflow-hidden">
-                        {i.thumbnail_url && (
+                        {sec.key === "tip" && i.url && /\.mp4($|\?)/i.test(i.url) && (
+                          <video src={i.url} poster={i.thumbnail_url || undefined} controls playsInline preload="metadata" controlsList="nodownload" onContextMenu={(e) => e.preventDefault()} className="aspect-[4/5] w-full bg-black object-contain" />
+                        )}
+                        {i.thumbnail_url && !(sec.key === "tip" && i.url && /\.mp4($|\?)/i.test(i.url)) && (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img src={i.thumbnail_url} alt="" className="aspect-video w-full object-cover" loading="lazy" />
                         )}
@@ -96,7 +99,7 @@ function Vault({ userId }: { userId: string }) {
                           <h3 className="font-display text-xl font-semibold text-[#f4de9c]">{i.title}</h3>
                           {i.description && <p className="mt-2 whitespace-pre-wrap text-sm leading-6">{i.description}</p>}
                           <div className="mt-auto pt-4">
-                            {sec.key === "tip" && !i.url ? null : i.url ? (
+                            {sec.key === "tip" && (!i.url || /\.mp4($|\?)/i.test(i.url)) ? null : i.url ? (
                               <a href={i.url} {...(/^\/(?!.*\.[a-z0-9]{2,5}($|\?))/i.test(i.url) ? {} : { target: "_blank", rel: "noopener noreferrer" })} className="btn btn-gold !min-h-[44px]">{sec.action}</a>
                             ) : (
                               <span className="text-xs uppercase tracking-[.2em] text-[#b9a778]">Coming soon</span>
