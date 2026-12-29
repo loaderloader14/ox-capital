@@ -70,7 +70,7 @@ function Cards({ userId, email }: { userId: string; email: string }) {
         <Link href="/members" className="card lift block p-8">
           <Icon d="M4 5.5C4 4.7 4.7 4 5.5 4H11v15H5.5C4.7 19 4 18.3 4 17.5v-12zM20 5.5c0-.8-.7-1.5-1.5-1.5H13v15h5.5c.8 0 1.5-.7 1.5-1.5v-12z" />
           <h2 className="font-display mt-4 text-2xl font-semibold text-[#f4de9c]">Members Vault</h2>
-          <p className="mt-2 text-sm leading-6">Lessons, guides, recorded calls, tools and bonus content. Access is by approval.</p>
+          <p className="mt-2 text-sm leading-6">Lessons, guides, recorded calls, tools, tips and bonus content. Access is by approval.</p>
         </Link>
 
         <div className="card p-8">

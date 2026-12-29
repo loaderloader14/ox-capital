@@ -12,6 +12,7 @@ const CATS = [
   { key: "download", label: "Download (guide, PDF, template)" },
   { key: "recording", label: "Recorded call" },
   { key: "tool", label: "Tool or resource" },
+  { key: "tip", label: "Tip or trick (text)" },
   { key: "bonus", label: "Bonus content" },
 ];
 
@@ -99,7 +100,7 @@ function Manager({ userId }: { userId: string }) {
     <main className="mx-auto max-w-4xl px-5 py-12">
       <Link href="/admin" className="text-sm text-[#b9a778] hover:text-[#f4de9c]">&larr; Admin home</Link>
       <h1 className="font-display gold-text mt-3 text-4xl font-semibold">Admin: Vault content</h1>
-      <p className="mt-2 text-sm text-[#b9a778]">Lessons and guides are managed in Admin: lessons. This page is for downloads, recorded calls, tools and bonus content.</p>
+      <p className="mt-2 text-sm text-[#b9a778]">Lessons and guides are managed in Admin: lessons. This page is for downloads, recorded calls, tools, tips and tricks and bonus content.</p>
 
       <form onSubmit={save} className="card mt-6 space-y-4 p-6">
         <h2 className="font-display text-xl font-semibold text-[#f4de9c]">{editId ? "Edit item" : "Add an item"}</h2>
@@ -109,8 +110,12 @@ function Manager({ userId }: { userId: string }) {
           </select>
         </label>
         <label className="block text-sm">Title<input value={title} onChange={(e) => setTitle(e.target.value)} required className="field" /></label>
-        <label className="block text-sm">Short description<input value={description} onChange={(e) => setDescription(e.target.value)} className="field" /></label>
-        <label className="block text-sm">Link (to the PDF, video or tool)<input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://" className="field" /></label>
+        {category === "tip" ? (
+          <label className="block text-sm">The tip (write as much as you like)<textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={6} className="field" /></label>
+        ) : (
+          <label className="block text-sm">Short description<input value={description} onChange={(e) => setDescription(e.target.value)} className="field" /></label>
+        )}
+        <label className="block text-sm">{category === "tip" ? "Link (optional, leave empty for a text-only tip)" : "Link (to the PDF, video or tool)"}<input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://" className="field" /></label>
         <label className="block text-sm">Cover picture link (optional)<input value={thumb} onChange={(e) => setThumb(e.target.value)} className="field" /></label>
         <div className="flex flex-wrap items-end gap-6">
           <label className="block text-sm">Order number<input type="number" value={position} onChange={(e) => setPosition(e.target.value)} className="field !w-28" /></label>

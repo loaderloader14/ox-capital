@@ -12,6 +12,7 @@ const SECTIONS = [
   { key: "download", title: "Downloads", blurb: "Guides, PDFs and templates to keep.", action: "Download" },
   { key: "recording", title: "Recorded calls", blurb: "Replays of the live Google Meet calls.", action: "Watch" },
   { key: "tool", title: "Tools and resources", blurb: "Helpful tools, links and resources.", action: "Open" },
+  { key: "tip", title: "Tips and tricks", blurb: "Short, practical trading tips from the team.", action: "Open" },
   { key: "bonus", title: "Bonus content", blurb: "Extra material just for Vault members.", action: "Open" },
 ];
 
@@ -93,9 +94,9 @@ function Vault({ userId }: { userId: string }) {
                         )}
                         <div className="flex flex-1 flex-col p-5">
                           <h3 className="font-display text-xl font-semibold text-[#f4de9c]">{i.title}</h3>
-                          {i.description && <p className="mt-2 text-sm leading-6">{i.description}</p>}
+                          {i.description && <p className="mt-2 whitespace-pre-wrap text-sm leading-6">{i.description}</p>}
                           <div className="mt-auto pt-4">
-                            {i.url ? (
+                            {sec.key === "tip" && !i.url ? null : i.url ? (
                               <a href={i.url} {...(/^\/(?!.*\.[a-z0-9]{2,5}($|\?))/i.test(i.url) ? {} : { target: "_blank", rel: "noopener noreferrer" })} className="btn btn-gold !min-h-[44px]">{sec.action}</a>
                             ) : (
                               <span className="text-xs uppercase tracking-[.2em] text-[#b9a778]">Coming soon</span>
