@@ -61,7 +61,11 @@ function One({ id }: { id: string }) {
       )}
       {lesson.file_url && (
         <p className="mt-6">
-          <a href={lesson.file_url} target="_blank" rel="noopener noreferrer" className="btn btn-gold">Open the guide</a>
+          {lesson.file_url.startsWith("/books/") ? (
+            <Link href={"/read?file=" + encodeURIComponent(lesson.file_url) + "&title=" + encodeURIComponent(lesson.title)} className="btn btn-gold">Open the guide</Link>
+          ) : (
+            <a href={lesson.file_url} target="_blank" rel="noopener noreferrer" className="btn btn-gold">Open the guide</a>
+          )}
         </p>
       )}
       {!lesson.content && !lesson.video_url && !lesson.file_url && (
