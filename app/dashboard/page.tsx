@@ -6,6 +6,7 @@ import Gate from "@/app/components/Gate";
 import NextCalls from "@/app/components/NextCalls";
 import { supabase } from "@/app/lib/supabase";
 import { useIsAdmin } from "@/app/lib/useSession";
+import { fixUrl } from "@/app/lib/fixUrl";
 
 type Ev = { id: string; title: string; location: string | null; starts_at: string; details: string | null };
 
@@ -40,7 +41,7 @@ function Cards({ userId, email }: { userId: string; email: string }) {
       .then(({ data }) => setEvents((data as Ev[]) || []));
   }, []);
 
-  const signals = links["signals_telegram_link"] || "";
+  const signals = fixUrl(links["signals_telegram_link"]);
 
   return (
     <main className="mx-auto max-w-5xl px-5 py-14">
@@ -99,14 +100,14 @@ function Cards({ userId, email }: { userId: string; email: string }) {
           <h2 className="font-display mt-4 text-2xl font-semibold text-[#f4de9c]">Auto copying</h2>
           <p className="mt-2 text-sm leading-6 text-[#b9a778]">Connect your Moneta Markets copy trading account through our private link to copy trades. Please view the set up guide to ensure you set it up and use the correct account before starting.</p>
           {(() => {
-            const ok = (u?: string) => /^https?:\/\//i.test((u || "").trim());
+            const ok = (u?: string) => !!fixUrl(u);
             const guide = ok(links.auto_copy_guide_url);
             const start = ok(links.auto_copy_url);
             if (!guide && !start) return <p className="mt-4 inline-block rounded-full border border-[#d8b259]/50 px-3 py-1 text-xs uppercase tracking-[.2em] text-[#d8b259]">Coming soon</p>;
             return (
               <div className="mt-5 flex flex-wrap gap-3">
-                {guide && <a href={links.auto_copy_guide_url.trim()} target="_blank" rel="noopener noreferrer" className="btn btn-gold !min-h-[44px]">Set up guide</a>}
-                {start && <a href={links.auto_copy_url.trim()} target="_blank" rel="noopener noreferrer" className="btn btn-gold !min-h-[44px]">Start copying</a>}
+                {guide && <a href={fixUrl(links.auto_copy_guide_url)} target="_blank" rel="noopener noreferrer" className="btn btn-gold !min-h-[44px]">Set up guide</a>}
+                {start && <a href={fixUrl(links.auto_copy_url)} target="_blank" rel="noopener noreferrer" className="btn btn-gold !min-h-[44px]">Start copying</a>}
               </div>
             );
           })()}

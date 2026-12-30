@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/app/lib/supabase";
+import { fixUrl } from "@/app/lib/fixUrl";
 
 const GET = [
   { title: "Your own website", text: "A professional site for your community, built on the same design as ours." },
@@ -29,7 +30,7 @@ function Apply() {
       .eq("key", "vault_telegram_link")
       .maybeSingle()
       .then(({ data }) => {
-        if (data?.value) setTg(data.value);
+        if (data?.value) setTg(fixUrl(data.value));
       });
   }, []);
 

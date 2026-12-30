@@ -5,6 +5,7 @@ import Link from "next/link";
 import Gate from "@/app/components/Gate";
 import { supabase } from "@/app/lib/supabase";
 import { useIsAdmin } from "@/app/lib/useSession";
+import { fixUrl } from "@/app/lib/fixUrl";
 
 const KEYS = [
   { key: "welcome_video_url", label: "Welcome video on the homepage (YouTube or Vimeo link)" },
@@ -48,7 +49,7 @@ function Manager({ userId }: { userId: string }) {
     e.preventDefault();
     setMsg("");
     for (const k of KEYS) {
-      const { error } = await supabase.from("site_settings").upsert({ key: k.key, value: (vals[k.key] || "").trim(), updated_at: new Date().toISOString() });
+      const { error } = await supabase.from("site_settings").upsert({ key: k.key, value: fixUrl(vals[k.key]), updated_at: new Date().toISOString() });
       if (error) return setMsg("Could not save: " + error.message);
     }
     setMsg("Saved.");

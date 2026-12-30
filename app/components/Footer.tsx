@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/app/lib/supabase";
+import { fixUrl } from "@/app/lib/fixUrl";
 
 const SOCIAL_KEYS = ["social_instagram_url", "social_tiktok_url", "social_telegram_url"];
 
@@ -41,7 +42,7 @@ export default function Footer() {
       .then(({ data }) => {
         const m: Record<string, string> = {};
         (data as { key: string; value: string }[] | null)?.forEach((r) => {
-          if (r.value && /^https?:\/\//i.test(r.value.trim())) m[r.key] = r.value.trim();
+          if (fixUrl(r.value)) m[r.key] = fixUrl(r.value);
         });
         setSocial(m);
       });

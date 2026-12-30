@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/app/lib/supabase";
+import { fixUrl } from "@/app/lib/fixUrl";
 
 export default function ContactPage() {
   const [tg, setTg] = useState("https://t.me/OX_CAPITAL_SUPPORT");
@@ -18,7 +19,7 @@ export default function ContactPage() {
       .eq("key", "contact_telegram_link")
       .maybeSingle()
       .then(({ data }) => {
-        if (data?.value) setTg(data.value);
+        if (data?.value) setTg(fixUrl(data.value));
       });
   }, []);
 
