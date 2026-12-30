@@ -94,7 +94,11 @@ function Cards({ userId, email }: { userId: string; email: string }) {
           <Icon d="M7 7h11l-3-3M17 17H6l3 3" />
           <h2 className="font-display mt-4 text-2xl font-semibold text-[#f4de9c]">Auto copying</h2>
           <p className="mt-2 text-sm leading-6 text-[#b9a778]">Connect your MT5 account to copy our trades automatically.</p>
-          <p className="mt-4 inline-block rounded-full border border-[#d8b259]/50 px-3 py-1 text-xs uppercase tracking-[.2em] text-[#d8b259]">Coming soon</p>
+          {/^https?:\/\//i.test((links.auto_copy_url || "").trim()) ? (
+            <a href={links.auto_copy_url.trim()} target="_blank" rel="noopener noreferrer" className="btn btn-gold mt-5 !min-h-[44px]">Start copying</a>
+          ) : (
+            <p className="mt-4 inline-block rounded-full border border-[#d8b259]/50 px-3 py-1 text-xs uppercase tracking-[.2em] text-[#d8b259]">Coming soon</p>
+          )}
         </div>
 
         <Link href="/vault" className="card lift block p-8">
