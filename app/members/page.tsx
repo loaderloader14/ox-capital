@@ -106,7 +106,7 @@ function Vault({ userId }: { userId: string }) {
                         )}
                         {i.thumbnail_url && !(sec.key === "tip" && i.url && /\.mp4($|\?)/i.test(i.url)) && (
                           // eslint-disable-next-line @next/next/no-img-element
-                          <img src={i.thumbnail_url} alt="" className="aspect-video w-full object-cover" loading="lazy" />
+                          <img src={i.thumbnail_url} alt="" className={sec.key === "recording" ? "h-auto w-full" : "aspect-video w-full object-cover"} loading="lazy" />
                         )}
                         <div className="flex flex-1 flex-col p-5">
                           <h3 className="font-display text-xl font-semibold text-[#f4de9c]">{i.title}</h3>
