@@ -197,7 +197,7 @@ function Tools() {
   };
   return (
     <main className="mx-auto max-w-4xl px-5 py-12">
-      <Link href="/members" className="text-sm text-[#b9a778] hover:text-[#f4de9c]">&larr; Members Vault</Link>
+      <Link href="/members" className="inline-block py-3 text-sm text-[#b9a778] hover:text-[#f4de9c]">&larr; Members Vault</Link>
       <h1 className="font-display gold-text mt-3 text-4xl font-semibold">Trading tools</h1>
       <p className="mt-2 text-[#b9a778]">Simple tools to help you plan before you trade.</p>
       <div className="mt-6 flex flex-wrap gap-2">

@@ -46,8 +46,8 @@ function Vault({ userId }: { userId: string }) {
         <p className="mx-auto mt-4 max-w-[52ch] text-lg leading-8">Welcome to the Vault. Everything for approved members lives here.</p>
       </div>
 
-      <div className="mt-10 grid gap-8 md:grid-cols-[220px_minmax(0,1fr)]">
-        <nav aria-label="Members Vault menu" className="md:sticky md:top-24 md:self-start">
+      <div className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-8 md:grid-cols-[220px_minmax(0,1fr)]">
+        <nav aria-label="Members Vault menu" className="min-w-0 md:sticky md:top-24 md:self-start">
           <ul className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-2 md:flex-col md:gap-1 md:overflow-visible md:pb-0">
             {MENU.map((m) => (
               <li key={m.key} className="shrink-0">
@@ -83,9 +83,22 @@ function Vault({ userId }: { userId: string }) {
                 <div className="rule mt-4 !mx-0" aria-hidden="true" />
                 {error && <p className="mt-6 text-red-400">{error}</p>}
                 {!error && items === null && <p className="mt-6 text-[#b9a778]">Loading...</p>}
-                {items && list.length === 0 && <p className="mt-5 text-sm text-[#b9a778]">Coming soon.</p>}
-                {list.length > 0 && (
+                {items && list.length === 0 && sec.key !== "tool" && <p className="mt-5 text-sm text-[#b9a778]">Coming soon.</p>}
+                {(list.length > 0 || sec.key === "tool") && (
                   <div className="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                    {sec.key === "tool" && (
+                      <div className="card flex flex-col overflow-hidden">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src="/journal-card.jpg" alt="" className="aspect-video w-full object-cover" loading="lazy" />
+                        <div className="flex flex-1 flex-col p-5">
+                          <h3 className="font-display text-xl font-semibold text-[#f4de9c]">My Journal</h3>
+                          <p className="mt-2 text-sm leading-6">Your own private trading journal. The same journal opens beside every lesson booklet.</p>
+                          <div className="mt-auto pt-4">
+                            <Link href="/journal" className="btn btn-gold !min-h-[44px]">Open</Link>
+                          </div>
+                        </div>
+                      </div>
+                    )}
                     {list.map((i) => (
                       <div key={i.id} className="card flex flex-col overflow-hidden">
                         {sec.key === "tip" && i.url && /\.mp4($|\?)/i.test(i.url) && (

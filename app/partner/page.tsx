@@ -105,8 +105,8 @@ function Area({ partner, userId }: { partner: Partner | null; userId: string }) 
         <p className="eyebrow mt-3">Partner area</p>
       </div>
 
-      <div className="mt-10 grid gap-8 md:grid-cols-[220px_minmax(0,1fr)]">
-        <nav aria-label="Ox Vault partner menu" className="md:sticky md:top-24 md:self-start">
+      <div className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-8 md:grid-cols-[220px_minmax(0,1fr)]">
+        <nav aria-label="Ox Vault partner menu" className="min-w-0 md:sticky md:top-24 md:self-start">
           <ul className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-2 md:flex-col md:gap-1 md:overflow-visible md:pb-0">
             {MENU.map((m) => (
               <li key={m.key} className="shrink-0">

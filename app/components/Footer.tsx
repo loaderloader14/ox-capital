@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 export default function Footer() {
-  const link = "text-sm text-[#ebdcb4] transition hover:text-[#f4de9c]";
+  const link = "inline-block py-2 text-sm text-[#ebdcb4] transition hover:text-[#f4de9c]";
   return (
     <footer className="mt-24 border-t border-[#d8b259]/20 bg-[#050403]/70 px-5 py-12 md:px-8">
       <div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-[1.2fr_1fr_1fr]">
@@ -17,7 +17,7 @@ export default function Footer() {
         </div>
         <div>
           <div className="eyebrow">Explore</div>
-          <ul className="mt-4 space-y-2">
+          <ul className="mt-3">
             <li><Link href="/#included" className={link}>What you get</Link></li>
             <li><Link href="/vault" className={link}>Ox Vault</Link></li>
             <li><Link href="/about" className={link}>About</Link></li>
@@ -26,7 +26,7 @@ export default function Footer() {
         </div>
         <div>
           <div className="eyebrow">Members</div>
-          <ul className="mt-4 space-y-2">
+          <ul className="mt-3">
             <li><Link href="/signup" className={link}>Create an account</Link></li>
             <li><Link href="/login" className={link}>Log in</Link></li>
             <li><Link href="/partner" className={link}>Ox Vault partner login</Link></li>

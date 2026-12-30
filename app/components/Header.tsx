@@ -24,7 +24,7 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-30 border-b border-[#d8b259]/20 bg-[#050403]/85 backdrop-blur-md">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-5 py-3 md:px-8">
-        <Link href="/" className="flex shrink-0 items-center gap-3" aria-label="Ox Capital Trading Group, home" onClick={close}>
+        <Link href="/" className="flex min-h-[44px] shrink-0 items-center gap-3" aria-label="Ox Capital Trading Group, home" onClick={close}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/emblem.png" alt="" width={48} height={40} className="h-8 w-auto sm:h-10" />
           <span className="font-display whitespace-nowrap text-base font-bold tracking-[.16em] text-[#f4de9c] sm:text-xl sm:tracking-[.26em]">OX CAPITAL</span>

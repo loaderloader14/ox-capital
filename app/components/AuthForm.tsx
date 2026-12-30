@@ -125,7 +125,7 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
           )}
           {mode === "login" && (
             <p className="-mt-2 text-right text-sm">
-              <Link href={"/forgot-password" + (email ? "?email=" + encodeURIComponent(email.trim()) : "")} className="text-[#f4de9c] underline-offset-4 hover:underline">Forgot password?</Link>
+              <Link href={"/forgot-password" + (email ? "?email=" + encodeURIComponent(email.trim()) : "")} className="inline-block py-2 text-[#f4de9c] underline-offset-4 hover:underline">Forgot password?</Link>
             </p>
           )}
           {error && <p className="text-sm text-red-400">{error}</p>}
@@ -136,9 +136,9 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
         </form>
         <p className="mt-5 text-center text-sm text-[#b9a778]">
           {mode === "login" ? (
-            <>New here? <Link href={"/signup" + qs} className="text-[#f4de9c] underline-offset-4 hover:underline">Create an account</Link></>
+            <>New here? <Link href={"/signup" + qs} className="inline-block py-2 text-[#f4de9c] underline-offset-4 hover:underline">Create an account</Link></>
           ) : (
-            <>Already a member? <Link href={"/login" + qs} className="text-[#f4de9c] underline-offset-4 hover:underline">Log in</Link></>
+            <>Already a member? <Link href={"/login" + qs} className="inline-block py-2 text-[#f4de9c] underline-offset-4 hover:underline">Log in</Link></>
           )}
         </p>
       </div>

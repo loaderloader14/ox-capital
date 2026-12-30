@@ -116,7 +116,7 @@ export default function VaultPage() {
       <Apply />
 
       <p className="mt-10 text-center text-xs text-[#b9a778]">
-        Trading carries a high level of risk. Nothing here is financial advice. <Link href="/risk-warning" className="underline">Read the risk warning</Link>.
+        Trading carries a high level of risk. Nothing here is financial advice. <Link href="/risk-warning" className="inline-block py-2 underline">Read the risk warning</Link>.
       </p>
     </main>
   );

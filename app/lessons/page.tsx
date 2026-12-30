@@ -49,7 +49,7 @@ function List() {
 
   return (
     <main className="mx-auto max-w-6xl px-5 py-14 md:px-8">
-      <Link href="/members" className="text-sm text-[#b9a778] hover:text-[#f4de9c]">&larr; Members Vault</Link>
+      <Link href="/members" className="inline-block py-3 text-sm text-[#b9a778] hover:text-[#f4de9c]">&larr; Members Vault</Link>
       <div className="eyebrow mt-4">Members Vault</div>
       <h1 className="font-display gold-text mt-2 text-4xl font-semibold">Lessons</h1>
       <div className="rule mt-6 !mx-0" aria-hidden="true" />
