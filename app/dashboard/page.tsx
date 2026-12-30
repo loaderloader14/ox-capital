@@ -91,14 +91,25 @@ function Cards({ userId, email }: { userId: string; email: string }) {
         </div>
 
         <div className="card p-8">
-          <Icon d="M7 7h11l-3-3M17 17H6l3 3" />
+          <div className="flex items-start justify-between gap-4">
+            <Icon d="M7 7h11l-3-3M17 17H6l3 3" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/moneta-logo.jpg" alt="Moneta Markets" width={617} height={513} className="h-16 w-auto rounded-xl border border-[#d8b259]/30" />
+          </div>
           <h2 className="font-display mt-4 text-2xl font-semibold text-[#f4de9c]">Auto copying</h2>
-          <p className="mt-2 text-sm leading-6 text-[#b9a778]">Connect your MT5 account to copy our trades automatically.</p>
-          {/^https?:\/\//i.test((links.auto_copy_url || "").trim()) ? (
-            <a href={links.auto_copy_url.trim()} target="_blank" rel="noopener noreferrer" className="btn btn-gold mt-5 !min-h-[44px]">Start copying</a>
-          ) : (
-            <p className="mt-4 inline-block rounded-full border border-[#d8b259]/50 px-3 py-1 text-xs uppercase tracking-[.2em] text-[#d8b259]">Coming soon</p>
-          )}
+          <p className="mt-2 text-sm leading-6 text-[#b9a778]">Connect your Moneta Markets copy trading account through our private link to copy trades. Please view the set up guide to ensure you set it up and use the correct account before starting.</p>
+          {(() => {
+            const ok = (u?: string) => /^https?:\/\//i.test((u || "").trim());
+            const guide = ok(links.auto_copy_guide_url);
+            const start = ok(links.auto_copy_url);
+            if (!guide && !start) return <p className="mt-4 inline-block rounded-full border border-[#d8b259]/50 px-3 py-1 text-xs uppercase tracking-[.2em] text-[#d8b259]">Coming soon</p>;
+            return (
+              <div className="mt-5 flex flex-wrap gap-3">
+                {guide && <a href={links.auto_copy_guide_url.trim()} target="_blank" rel="noopener noreferrer" className="btn btn-gold !min-h-[44px]">Set up guide</a>}
+                {start && <a href={links.auto_copy_url.trim()} target="_blank" rel="noopener noreferrer" className="btn btn-gold !min-h-[44px]">Start copying</a>}
+              </div>
+            );
+          })()}
         </div>
 
         <Link href="/vault" className="card lift block p-8">

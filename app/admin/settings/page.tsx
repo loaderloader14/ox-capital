@@ -13,6 +13,7 @@ const KEYS = [
   { key: "zoom_link", label: "Google Meet link for the Wednesday and Friday calls" },
   { key: "contact_telegram_link", label: "Telegram link for the Contact page (shown publicly)" },
   { key: "vault_telegram_link", label: "Telegram link for Ox Vault enquiries (shown publicly)" },
+  { key: "auto_copy_guide_url", label: "Auto copying SET UP GUIDE link (button on the dashboard card)" },
   { key: "auto_copy_url", label: "Auto copying link on the member dashboard (leave empty to show Coming soon)" },
   { key: "social_instagram_url", label: "Instagram page link for the footer icon (leave empty to hide the icon)" },
   { key: "social_tiktok_url", label: "TikTok page link for the footer icon (leave empty to hide the icon)" },
