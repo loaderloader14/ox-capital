@@ -1,6 +1,56 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { supabase } from "@/app/lib/supabase";
+
+const SOCIAL_KEYS = ["social_instagram_url", "social_tiktok_url", "social_telegram_url"];
+
+function Icon({ name }: { name: "instagram" | "tiktok" | "telegram" }) {
+  const common = { width: 22, height: 22, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
+  if (name === "instagram")
+    return (
+      <svg {...common}>
+        <rect x="3" y="3" width="18" height="18" rx="5" />
+        <circle cx="12" cy="12" r="4.2" />
+        <circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none" />
+      </svg>
+    );
+  if (name === "tiktok")
+    return (
+      <svg {...common}>
+        <path d="M14 3v11.3a3.6 3.6 0 1 1-3.6-3.6" />
+        <path d="M14 3c.35 2.7 2 4.3 5 4.5" />
+      </svg>
+    );
+  return (
+    <svg {...common}>
+      <path d="M21.2 4.2 2.9 11.3c-.8.3-.8 1.4 0 1.7l4.6 1.5 1.8 5.3c.2.7 1.1.9 1.6.4l2.5-2.4 4.6 3.4c.6.4 1.4.1 1.6-.6L22.7 5.6c.2-.9-.7-1.7-1.5-1.4Z" />
+      <path d="m8 14.6 9.3-6.4" />
+    </svg>
+  );
+}
 
 export default function Footer() {
+  const [social, setSocial] = useState<Record<string, string>>({});
+  useEffect(() => {
+    supabase
+      .from("site_settings")
+      .select("key,value")
+      .in("key", SOCIAL_KEYS)
+      .then(({ data }) => {
+        const m: Record<string, string> = {};
+        (data as { key: string; value: string }[] | null)?.forEach((r) => {
+          if (r.value && /^https?:\/\//i.test(r.value.trim())) m[r.key] = r.value.trim();
+        });
+        setSocial(m);
+      });
+  }, []);
+  const links = [
+    { key: "social_instagram_url", label: "Instagram", icon: "instagram" as const },
+    { key: "social_tiktok_url", label: "TikTok", icon: "tiktok" as const },
+    { key: "social_telegram_url", label: "Telegram", icon: "telegram" as const },
+  ].filter((l) => social[l.key]);
   const link = "inline-block py-2 text-sm text-[#ebdcb4] transition hover:text-[#f4de9c]";
   return (
     <footer className="mt-24 border-t border-[#d8b259]/20 bg-[#050403]/70 px-5 py-12 md:px-8">
@@ -14,6 +64,20 @@ export default function Footer() {
           <p className="mt-4 max-w-sm text-sm leading-6 text-[#b9a778]">
             Learn from three dedicated traders. Free membership with signals, live calls and lessons.
           </p>
+          {links.length > 0 && (
+            <div className="mt-5">
+              <div className="eyebrow">Follow us</div>
+              <ul className="mt-3 flex gap-3">
+                {links.map((l) => (
+                  <li key={l.key}>
+                    <a href={social[l.key]} target="_blank" rel="noopener noreferrer" aria-label={"Ox Capital on " + l.label} title={l.label} className="flex h-11 w-11 items-center justify-center rounded-full border border-[#d8b259]/40 text-[#f4de9c] transition hover:border-[#f4de9c] hover:bg-[#d8b259]/15">
+                      <Icon name={l.icon} />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
         <div>
           <div className="eyebrow">Explore</div>
