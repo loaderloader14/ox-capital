@@ -35,6 +35,7 @@ export default function Header() {
           <Link href="/vault" className={link}>Ox Vault</Link>
           {session && <Link href="/members" className={link}>Members Vault</Link>}
           <Link href="/about" className={link}>About</Link>
+          <Link href="/testimonials" className={link + " hidden xl:inline"}>Testimonials</Link>
           <Link href="/contact" className={link}>Contact</Link>
           {session ? (
             <>
@@ -69,6 +70,7 @@ export default function Header() {
           <Link href="/vault" className={mob} onClick={close}>Ox Vault</Link>
           {session && <Link href="/members" className={mob} onClick={close}>Members Vault</Link>}
           <Link href="/about" className={mob} onClick={close}>About</Link>
+          <Link href="/testimonials" className={mob} onClick={close}>Testimonials</Link>
           <Link href="/contact" className={mob} onClick={close}>Contact</Link>
           {session ? (
             <>

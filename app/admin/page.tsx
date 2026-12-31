@@ -13,6 +13,7 @@ const TILES: Tile[] = [
   { href: "/admin/members", title: "Approve members", text: "Let people into the Members Vault", table: "vault_members", col: "status", val: "pending", label: "waiting" },
   { href: "/admin/vault", title: "Vault applications", text: "People who applied to the Ox Vault", table: "vault_applications", col: "status", val: "new", label: "new" },
   { href: "/admin/partners", title: "Partners", text: "Approve and edit partner businesses", table: "vault_partners", col: "status", val: "pending", label: "waiting" },
+  { href: "/admin/testimonials", title: "Testimonials", text: "Approve member reviews and add ones people sent you", table: "testimonials", col: "approved", val: "false", label: "waiting" },
   { href: "/admin/lessons", title: "Lessons", text: "Add or change lessons", table: "lessons" },
   { href: "/admin/vault-content", title: "Vault content", text: "Add things to the Ox Vault", table: "vault_items" },
   { href: "/admin/partner-content", title: "Partner content", text: "Add things for partners", table: "partner_items" },
