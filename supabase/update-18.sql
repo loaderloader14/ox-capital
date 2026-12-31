@@ -9,8 +9,6 @@ create table if not exists public.testimonials (
   created_at timestamptz not null default now()
 );
 
-create unique index if not exists testimonials_one_per_user on public.testimonials (user_id) where user_id is not null;
-
 alter table public.testimonials enable row level security;
 
 -- Public page reads this view: only approved reviews, and never the user id.
@@ -26,7 +24,10 @@ create policy "testimonials read own or admin" on public.testimonials
 
 drop policy if exists "testimonials member insert" on public.testimonials;
 create policy "testimonials member insert" on public.testimonials
-  for insert to authenticated with check (user_id = auth.uid() and approved = false);
+  for insert to authenticated with check (
+    user_id = auth.uid() and approved = false
+    and (select count(*) from public.testimonials t where t.user_id = auth.uid() and t.approved = false) < 3
+  );
 
 drop policy if exists "testimonials member update own" on public.testimonials;
 create policy "testimonials member update own" on public.testimonials
@@ -41,3 +42,6 @@ create policy "testimonials admin all" on public.testimonials
   for all to authenticated
   using (exists (select 1 from public.admin_users a where a.user_id = auth.uid()))
   with check (exists (select 1 from public.admin_users a where a.user_id = auth.uid()));
+
+-- Allow more than one review per member (safe to run again)
+drop index if exists public.testimonials_one_per_user;
